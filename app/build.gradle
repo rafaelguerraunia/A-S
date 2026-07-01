@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+// O web app (pasta www/ na raiz do repositório) é copiado para os assets do APK.
+def webAssetsDir = layout.buildDirectory.dir('generated/webapp')
+
+tasks.register('syncWebApp', Copy) {
+    from rootProject.file('www')
+    into webAssetsDir.map { it.dir('www') }
+}
+
+// Assinatura: lê keystore/keystore.properties (ou variáveis de ambiente no CI).
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore/keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+android {
+    namespace 'com.apertaesolta.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.apertaesolta.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '2.0.0'
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file(keystoreProps.getProperty('storeFile', 'keystore/apertaesolta.jks'))
+            storePassword keystoreProps.getProperty('storePassword', System.getenv('KEYSTORE_PASSWORD') ?: '')
+            keyAlias keystoreProps.getProperty('keyAlias', 'apertaesolta')
+            keyPassword keystoreProps.getProperty('keyPassword', System.getenv('KEY_PASSWORD') ?: '')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += webAssetsDir.get().asFile
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+preBuild.dependsOn 'syncWebApp'
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
