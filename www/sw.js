@@ -1,8 +1,8 @@
 "use strict";
 /* ============================================================
-   APERTA & SOLTA v2.0.0 — Service Worker (cache-first, offline)
+   APERTA & SOLTA v2.1.0 — Service Worker (cache-first, offline)
    ============================================================ */
-var CACHE = "apertaesolta-v2.0.0";
+var CACHE = "apertaesolta-v2.1.0";
 var ASSETS = [
   "./",
   "./index.html",

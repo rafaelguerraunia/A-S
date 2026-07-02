@@ -70,6 +70,9 @@
       <div class="stat"><div class="n" id="stReps">0</div><div class="l">Contrações</div></div>
     </div>
 
+    <!-- Retrospecto semanal (v2.1, aparece às segundas) -->
+    <div class="card" id="retroCard" style="display:none"></div>
+
     <!-- Meta semanal -->
     <div class="card meta-card">
       <div class="meta-ring">
@@ -131,6 +134,14 @@
   <section id="exerciseScreen" class="screen">
     <div id="exTitle">Treino</div>
     <div id="exProgress">Série 1 de 10</div>
+    <!-- Posição sugerida + dica (v2.1, visível antes de iniciar) -->
+    <div id="preInfo">
+      <div class="pos-card">
+        <span class="pos-art" id="posArt" aria-hidden="true"></span>
+        <span class="pos-text" id="posText">Posição sugerida: Sentada</span>
+      </div>
+      <div class="tip-card">💡 <span id="tipText"></span></div>
+    </div>
     <div class="ring-wrap" id="ringWrap">
       <div class="ring" id="ringBox">
         <svg width="260" height="260" aria-hidden="true">
@@ -151,13 +162,24 @@
       <button class="btn btn-ghost" id="btnQuit" aria-label="Sair da sessão">Sair</button>
       <button class="btn btn-primary" id="btnPause" aria-label="Iniciar ou pausar a sessão">Iniciar</button>
     </div>
+    <button class="btn btn-ghost btn-block" id="btnPocket" style="display:none;margin-top:12px" aria-label="Ativar modo bolso: treinar com a tela desligada">🌙 Modo bolso — treinar sem olhar a tela</button>
   </section>
+
+  <!-- Overlay do modo bolso (v2.1) -->
+  <div id="pocketOverlay" role="button" aria-label="Modo bolso ativo. Toque duas vezes para voltar.">
+    <div class="po-inner">
+      <div class="po-emoji">🌸</div>
+      <p>Treino por voz ativo.<br>Pode guardar o celular ou desligar a tela — a voz continua guiando você.</p>
+      <p class="po-hint">Toque 2× para voltar</p>
+    </div>
+  </div>
 
   <!-- ============ CONCLUSÃO ============ -->
   <section id="doneScreen" class="screen">
     <div class="big">🎉</div>
     <h2>Sessão concluída!</h2>
     <p id="doneText">Muito bem! Você cuidou de você hoje.</p>
+    <div class="tip-card" style="max-width:320px;margin:0 auto 14px">💡 <span id="doneTip"></span></div>
     <p style="font-size:13px;color:var(--suave);margin:0 0 2px">Como foi o esforço?</p>
     <div class="effort" id="effort">
       <button data-rpe="1" title="Leve" aria-label="Esforço leve">😌</button>
@@ -169,7 +191,10 @@
 
   <!-- ============ PLANO ============ -->
   <section id="planScreen" class="screen">
-    <div class="section-title">Plano de 4 Semanas</div>
+    <div class="section-title">Planos de 4 Semanas</div>
+    <!-- Seletor de plano temático (v2.1) -->
+    <div class="seg plan-seg" id="planSeg" role="group" aria-label="Escolher plano"></div>
+    <p class="plan-note" id="planNote" style="display:none"></p>
     <div class="pbar-wrap">
       <div class="pbar-top"><span id="planDayLabel">Dia 1 de 28</span><span id="planPct">0%</span></div>
       <div class="pbar"><div class="fill" id="planFill" style="width:0%"></div></div>
@@ -213,6 +238,30 @@
       <div class="diary-line"><span class="dl">Conforto</span></div>
       <div class="seg" id="segComfort"></div>
       <div class="diary-hist" id="diaryHist"></div>
+    </div>
+
+    <!-- Sintomas × treino (v2.1) -->
+    <div class="card">
+      <h3>Sintomas × treino 🔍</h3>
+      <p class="sub2" id="corrMsg">Preencha o diário para descobrir padrões.</p>
+      <div id="corrChart"></div>
+      <div class="corr-legend" id="corrLegend" style="display:none">
+        <span><i class="lg lg-sess"></i>Sessões</span>
+        <span><i class="lg lg-leak"></i>Perdas (média)</span>
+      </div>
+    </div>
+
+    <!-- Jornada de 90 dias (v2.1) -->
+    <div class="card">
+      <h3>Jornada de 90 dias 🏔️</h3>
+      <p class="sub2" id="journeyMsg">Treine em 90 dias diferentes e conquiste as medalhas.</p>
+      <div class="journey-medals">
+        <div class="jm" id="jm30"><span class="jm-em">🥉</span><span class="jm-l">30 dias</span></div>
+        <div class="jm" id="jm60"><span class="jm-em">🥈</span><span class="jm-l">60 dias</span></div>
+        <div class="jm" id="jm90"><span class="jm-em">🥇</span><span class="jm-l">90 dias</span></div>
+      </div>
+      <div class="pbar" style="margin-top:10px"><div class="fill" id="journeyFill" style="width:0%"></div></div>
+      <button class="btn btn-primary btn-block" id="btnCert" style="display:none;margin-top:12px" aria-label="Compartilhar certificado da jornada">🎖️ Compartilhar certificado</button>
     </div>
 
     <!-- Conquistas -->
@@ -292,6 +341,13 @@
     </div>
     <p class="note" id="reminderNote" style="display:none">Disponível no aplicativo Android. 📱</p>
 
+    <div class="section-title">Resumo semanal</div>
+    <div class="row">
+      <div><label for="setWeekly">Resumo aos domingos</label><div class="desc">Notificação com suas conquistas da semana</div></div>
+      <label class="switch"><input type="checkbox" id="setWeekly" aria-label="Ativar resumo semanal aos domingos"><span class="slider"></span></label>
+    </div>
+    <p class="note" id="weeklyNote" style="display:none">Disponível no aplicativo Android. 📱</p>
+
     <div class="section-title">Backup dos dados</div>
     <div class="row" style="display:block">
       <p class="desc" style="margin:0 0 12px">Guarde seu progresso ou traga seus dados de outro aparelho.</p>
@@ -316,7 +372,7 @@
       Conteúdo educativo de bem-estar. Não substitui avaliação médica ou fisioterapêutica.
       Em caso de dor, gravidez, pós-parto recente ou condições de saúde, consulte um(a) profissional.
     </p>
-    <p class="disclaimer" id="versionInfo">Aperta &amp; Solta v2.0.0 · feito com carinho 🌸</p>
+    <p class="disclaimer" id="versionInfo">Aperta &amp; Solta v2.1.0 · feito com carinho 🌸</p>
   </section>
 
   <!-- ============ NAV ============ -->

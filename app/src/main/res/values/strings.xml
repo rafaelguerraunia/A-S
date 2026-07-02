@@ -5,4 +5,10 @@
     <string name="reminder_channel_desc">Lembrete para fazer seu treino do assoalho pélvico</string>
     <string name="reminder_title">Hora do seu treino 🌸</string>
     <string name="reminder_text">Poucos minutos por dia fortalecem seu assoalho pélvico. Vamos lá?</string>
+    <string name="blind_channel">Treino em andamento</string>
+    <string name="blind_title">Treino guiado em andamento 🌸</string>
+    <string name="blind_text">A voz continua mesmo com a tela desligada. Toque para voltar ao app.</string>
+    <string name="weekly_channel">Resumo semanal</string>
+    <string name="weekly_default_title">Seu resumo da semana 🌸</string>
+    <string name="weekly_default_text">Que tal uma sessão para começar a semana bem?</string>
 </resources>

@@ -21,6 +21,9 @@ public class NativeBridge {
     static final String KEY_REMINDER_HOUR = "reminder_hour";
     static final String KEY_REMINDER_MINUTE = "reminder_minute";
     static final String KEY_REMINDER_ENABLED = "reminder_enabled";
+    static final String KEY_WEEKLY_ENABLED = "weekly_enabled";
+    static final String KEY_WEEKLY_TITLE = "weekly_title";
+    static final String KEY_WEEKLY_TEXT = "weekly_text";
 
     private final MainActivity activity;
 
@@ -109,6 +112,55 @@ public class NativeBridge {
         if (!p.getBoolean(KEY_REMINDER_ENABLED, false)) return "";
         return String.format(Locale.US, "%02d:%02d",
                 p.getInt(KEY_REMINDER_HOUR, 20), p.getInt(KEY_REMINDER_MINUTE, 0));
+    }
+
+    /** Modo bolso: mantém a sessão viva (voz/vibração) com a tela desligada. */
+    @JavascriptInterface
+    public void startBlindMode() {
+        try {
+            activity.startForegroundService(
+                    new Intent(activity, BlindModeService.class));
+        } catch (Exception ignored) {
+        }
+    }
+
+    @JavascriptInterface
+    public void stopBlindMode() {
+        try {
+            activity.stopService(new Intent(activity, BlindModeService.class));
+        } catch (Exception ignored) {
+        }
+    }
+
+    @JavascriptInterface
+    public void setWeeklySummary(boolean enabled) {
+        prefs().edit().putBoolean(KEY_WEEKLY_ENABLED, enabled).apply();
+        if (enabled) {
+            ReminderScheduler.scheduleWeekly(activity);
+            if (Build.VERSION.SDK_INT >= 33
+                    && activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                activity.runOnUiThread(() -> activity.requestPermissions(
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1));
+            }
+        } else {
+            ReminderScheduler.cancelWeekly(activity);
+        }
+    }
+
+    /** Retorna "1" se o resumo semanal está ativo, "" caso contrário. */
+    @JavascriptInterface
+    public String getWeeklySummary() {
+        return prefs().getBoolean(KEY_WEEKLY_ENABLED, false) ? "1" : "";
+    }
+
+    /** O JS compõe o texto do resumo; a notificação de domingo usa o último salvo. */
+    @JavascriptInterface
+    public void updateWeeklyStats(String title, String text) {
+        prefs().edit()
+                .putString(KEY_WEEKLY_TITLE, title)
+                .putString(KEY_WEEKLY_TEXT, text)
+                .apply();
     }
 
     @JavascriptInterface

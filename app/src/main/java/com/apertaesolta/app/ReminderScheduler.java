@@ -52,5 +52,41 @@ public final class ReminderScheduler {
                     p.getInt(NativeBridge.KEY_REMINDER_HOUR, 20),
                     p.getInt(NativeBridge.KEY_REMINDER_MINUTE, 0));
         }
+        if (p.getBoolean(NativeBridge.KEY_WEEKLY_ENABLED, false)) {
+            scheduleWeekly(ctx);
+        }
+    }
+
+    private static PendingIntent weeklyPendingIntent(Context ctx) {
+        Intent intent = new Intent(ctx, WeeklySummaryReceiver.class);
+        return PendingIntent.getBroadcast(ctx, 1, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Resumo semanal: todo domingo às 19h. */
+    public static void scheduleWeekly(Context ctx) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        cal.set(Calendar.HOUR_OF_DAY, 19);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+            cal.add(Calendar.DAY_OF_YEAR, 7);
+        }
+
+        am.setInexactRepeating(AlarmManager.RTC_WAKEUP,
+                cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY * 7,
+                weeklyPendingIntent(ctx));
+    }
+
+    public static void cancelWeekly(Context ctx) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) {
+            am.cancel(weeklyPendingIntent(ctx));
+        }
     }
 }

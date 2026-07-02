@@ -351,3 +351,82 @@ textarea{
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+
+/* ============================================================
+   v2.1 — respiração, modo bolso, posições, dicas, planos,
+   retrospecto, sintomas×treino, jornada de 90 dias
+   ============================================================ */
+
+/* escudo de proteção de sequência */
+.stat .n .shield{font-size:14px;vertical-align:super;margin-left:2px}
+
+/* posição sugerida + dica (tela de exercício, fase pronta) */
+#preInfo{animation:fade .4s ease}
+.pos-card{
+  display:flex;align-items:center;gap:12px;justify-content:center;
+  background:var(--card);border-radius:16px;padding:10px 14px;margin:4px 0 8px;
+  box-shadow:var(--sombra-suave);color:var(--rosa-escuro);
+}
+.pos-card .pos-art{display:flex;align-items:center}
+.pos-card .pos-text{font-size:13px;font-weight:700}
+.tip-card{
+  font-size:12.5px;color:var(--suave);text-align:center;line-height:1.45;
+  background:var(--card);border-radius:14px;padding:9px 14px;margin:0 0 6px;
+  box-shadow:var(--sombra-suave);
+}
+
+/* overlay do modo bolso */
+#pocketOverlay{
+  position:fixed;inset:0;z-index:90;background:#000;color:#caa5b8;
+  display:none;align-items:center;justify-content:center;text-align:center;
+  -webkit-tap-highlight-color:transparent;cursor:pointer;
+}
+#pocketOverlay.show{display:flex}
+#pocketOverlay .po-inner{max-width:280px;padding:20px}
+#pocketOverlay .po-emoji{font-size:44px;margin-bottom:14px;opacity:.85}
+#pocketOverlay p{font-size:15px;line-height:1.6;margin:0 0 18px}
+#pocketOverlay .po-hint{font-size:12px;opacity:.6}
+
+/* retrospecto semanal */
+#retroCard{position:relative}
+.retro-close{
+  position:absolute;top:10px;right:12px;border:none;background:none;cursor:pointer;
+  font-size:15px;color:var(--suave);padding:6px;min-width:44px;min-height:34px;
+}
+
+/* seletor de planos */
+.plan-seg{margin:0 2px 12px}
+.plan-seg button{font-size:12.5px}
+.plan-note{
+  font-size:12px;color:var(--suave);line-height:1.5;
+  background:var(--card);border-radius:14px;padding:10px 14px;margin:0 0 12px;
+  box-shadow:var(--sombra-suave);
+}
+.plan-note .plan-warn{color:var(--rosa-escuro);font-weight:600}
+
+/* sintomas × treino */
+.corr-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.corr-lbl{font-size:10px;color:var(--suave);min-width:34px;text-align:right}
+.corr-bars{flex:1;display:flex;flex-direction:column;gap:2px}
+.corr-bar{display:block;height:7px;border-radius:4px;min-width:2px;transition:width .4s}
+.corr-sess{background:linear-gradient(90deg,var(--rosa),#ff9ec4)}
+.corr-leak{background:linear-gradient(90deg,#9b7cc4,#cdb6e0)}
+.corr-legend{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:10.5px;color:var(--suave)}
+.corr-legend .lg{display:inline-block;width:14px;height:7px;border-radius:4px;margin-right:5px;vertical-align:middle}
+.corr-legend .lg-sess{background:var(--rosa)}
+.corr-legend .lg-leak{background:#9b7cc4}
+
+/* jornada de 90 dias */
+.journey-medals{display:flex;gap:10px;justify-content:space-around;margin-top:4px}
+.journey-medals .jm{
+  text-align:center;opacity:.32;filter:grayscale(1);transition:.3s;
+  display:flex;flex-direction:column;gap:2px;
+}
+.journey-medals .jm.on{opacity:1;filter:none;transform:scale(1.06)}
+.journey-medals .jm-em{font-size:30px}
+.journey-medals .jm-l{font-size:10px;color:var(--suave);font-weight:600}
+
+/* jogos bloqueados por nível */
+.program.locked-game{opacity:.62;cursor:default}
+.program.locked-game:active{transform:none}
+.program.locked-game .ic{filter:grayscale(.6)}

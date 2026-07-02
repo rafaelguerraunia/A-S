@@ -111,6 +111,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try {
+            stopService(new Intent(this, BlindModeService.class));
+        } catch (Exception ignored) {
+        }
         if (tts != null) {
             tts.stop();
             tts.shutdown();

@@ -4,7 +4,7 @@ Aplicativo Android de exercícios do assoalho pélvico (Kegel) para mulheres —
 
 ## 📲 Instalar o APK
 
-1. Baixe o arquivo `ApertaESolta-v2.0.0.apk` da pasta [`releases/`](releases/) (ou o artefato da aba *Actions*).
+1. Baixe o APK mais recente da pasta [`releases/`](releases/) (ou o artefato da aba *Actions*).
 2. No celular Android, abra o arquivo baixado.
 3. Se o Android pedir, autorize "Instalar apps desconhecidos" para o navegador/gerenciador de arquivos.
 4. Pronto! O app funciona 100% offline.
@@ -26,6 +26,18 @@ Requisito: Android 8.0 (Oreo) ou superior.
   - 🗣️ Voz nativa do Android (TTS pt-BR) — funciona em qualquer aparelho
   - 📱 Tela permanece ligada durante o treino
   - 🎨 Ícone, splash screen e acabamento visual refinados
+- **Novidades da v2.1**:
+  - 🫁 Respiração guiada com som no aquecimento/desaquecimento (inspira/expira)
+  - 🌙 **Modo bolso**: treine com a tela desligada ou o celular no bolso — a voz continua guiando (serviço nativo)
+  - 🧘 Posição sugerida ilustrada antes de cada treino (deitada/sentada/em pé)
+  - 💡 Dicas educativas rotativas sobre erros comuns de Kegel
+  - 📋 **4 planos temáticos**: Clássico, Pós-parto suave, Incontinência de esforço e Assoalho tenso (hipertonia) — progresso independente por plano
+  - 🔄 Treino "Misto Fisio" alternando contrações longas e rápidas
+  - 🛡️ Proteção de sequência: 1 dia de falha por semana não quebra sua sequência
+  - 📊 Retrospecto semanal no app + notificação de resumo aos domingos
+  - 🔍 Correlação sintomas × treino (veja seu progresso real)
+  - 🎮 3 novos mini-jogos desbloqueáveis por nível: Borboleta, Ondas do Mar e Vaga-lumes
+  - 🏔️ Jornada de 90 dias com medalhas (30/60/90) e certificado compartilhável
 
 ## 🛠️ Estrutura do projeto
 

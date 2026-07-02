@@ -1,12 +1,15 @@
 "use strict";
 /* ============================================================
-   APERTA & SOLTA v2.0.0 — exercícios de assoalho pélvico (Kegel)
+   APERTA & SOLTA v2.1.0 — exercícios de assoalho pélvico (Kegel)
    App offline em pt-BR. Dados no localStorage.
    v2: ponte nativa Android (window.Native), modo escuro,
    lembrete diário, backup/restauração, tela ligada, PWA.
+   v2.1: respiração guiada, modo bolso, posições, dicas,
+   planos temáticos, treino misto, proteção de sequência,
+   retrospecto semanal, sintomas×treino, jornada de 90 dias.
    ============================================================ */
 
-var APP_VERSION = "2.0.0";
+var APP_VERSION = "2.1.0";
 
 /* ============================================================
    PONTE NATIVA ANDROID (window.Native via JavascriptInterface)
@@ -29,37 +32,75 @@ function nativeCall(fn){
    squeeze = segundos contraindo | hold = mantém apertado
    rest = segundos relaxando | reps = repetições            */
 const PROGRAMS = [
-  { id:"iniciante", icon:"🌱", name:"Iniciante", badge:"Comece aqui",
+  { id:"iniciante", icon:"🌱", name:"Iniciante", badge:"Comece aqui", pos:"deitada",
     desc:"Contrações curtas para aprender o movimento. 2 min.",
     squeeze:3, hold:0, rest:3, reps:10 },
-  { id:"resistencia", icon:"💪", name:"Resistência", badge:"Intermediário",
+  { id:"resistencia", icon:"💪", name:"Resistência", badge:"Intermediário", pos:"sentada",
     desc:"Segure a contração por mais tempo. ~4 min.",
     squeeze:2, hold:5, rest:5, reps:12 },
-  { id:"rapidas", icon:"⚡", name:"Contrações rápidas", badge:"Força",
+  { id:"rapidas", icon:"⚡", name:"Contrações rápidas", badge:"Força", pos:"sentada",
     desc:"Apertos rápidos para reflexo e tônus. ~2 min.",
     squeeze:1, hold:0, rest:1, reps:20 },
-  { id:"avancado", icon:"🔥", name:"Avançado", badge:"Desafio",
+  { id:"avancado", icon:"🔥", name:"Avançado", badge:"Desafio", pos:"empe",
     desc:"Segura longa + resistência. ~6 min.",
     squeeze:3, hold:8, rest:5, reps:15 },
-  { id:"relax", icon:"🌙", name:"Relaxamento", badge:"Calmaria",
+  { id:"misto", icon:"🔄", name:"Misto Fisio", badge:"Completo", pos:"sentada",
+    desc:"Alterna contrações longas e rápidas, como na fisioterapia. ~5 min.",
+    squeeze:3, hold:6, rest:5, reps:16,
+    mix:[ {squeeze:3,hold:6,rest:5},{squeeze:3,hold:6,rest:5},{squeeze:3,hold:6,rest:5},
+          {squeeze:1,hold:0,rest:2},{squeeze:1,hold:0,rest:2},{squeeze:1,hold:0,rest:2},
+          {squeeze:1,hold:0,rest:2},{squeeze:1,hold:0,rest:2} ] },
+  { id:"relax", icon:"🌙", name:"Relaxamento", badge:"Calmaria", pos:"deitada",
     desc:"Respiração e soltura. Alivia a tensão pélvica.",
     squeeze:4, hold:0, rest:6, reps:8 },
-  { id:"liberacao", icon:"🧘", name:"Liberação (tensão)", badge:"Hipertônus",
+  { id:"liberacao", icon:"🧘", name:"Liberação (tensão)", badge:"Hipertônus", pos:"deitada",
     desc:"Soltura longa e respiração para quem tem o assoalho tenso demais.",
     squeeze:2, hold:0, rest:10, reps:6 },
 ];
 
 const PROG = Object.fromEntries(PROGRAMS.map(p=>[p.id,p]));
 
-/* ---------- Plano de 4 semanas (28 dias) ----------
-   "rest" = dia de descanso                              */
-const PLAN = [
-  { title:"Semana 1 · Fundação",        days:["iniciante","relax","iniciante","rest","iniciante","relax","rest"] },
-  { title:"Semana 2 · Construindo força", days:["iniciante","resistencia","relax","resistencia","rest","iniciante","rest"] },
-  { title:"Semana 3 · Resistência",     days:["resistencia","rapidas","relax","resistencia","rapidas","rest","relax"] },
-  { title:"Semana 4 · Avançado",        days:["resistencia","avancado","rapidas","relax","avancado","resistencia","rest"] },
-];
-const PLAN_FLAT = PLAN.flatMap(w=>w.days); // 28 entradas
+/* ---------- Planos temáticos de 4 semanas (v2.1) ----------
+   "rest" = dia de descanso. Progresso salvo por plano.       */
+const PLANS = {
+  classico: { name:"Clássico", icon:"🌸",
+    desc:"Progressão equilibrada do zero ao avançado.",
+    weeks:[
+      { title:"Semana 1 · Fundação",          days:["iniciante","relax","iniciante","rest","iniciante","relax","rest"] },
+      { title:"Semana 2 · Construindo força", days:["iniciante","resistencia","relax","resistencia","rest","iniciante","rest"] },
+      { title:"Semana 3 · Resistência",       days:["resistencia","rapidas","relax","resistencia","rapidas","rest","relax"] },
+      { title:"Semana 4 · Avançado",          days:["resistencia","avancado","rapidas","relax","avancado","resistencia","rest"] },
+    ]},
+  posparto: { name:"Pós-parto", icon:"🤱",
+    desc:"Retomada bem suave, com muito descanso e escuta do corpo.",
+    note:"Converse com seu médico ou fisioterapeuta antes de começar — especialmente nas primeiras 6 semanas após o parto. Pare se sentir dor ou desconforto.",
+    weeks:[
+      { title:"Semana 1 · Reconexão",   days:["liberacao","rest","relax","rest","liberacao","rest","rest"] },
+      { title:"Semana 2 · Despertar",   days:["relax","rest","iniciante","rest","relax","iniciante","rest"] },
+      { title:"Semana 3 · Base",        days:["iniciante","rest","iniciante","relax","rest","iniciante","rest"] },
+      { title:"Semana 4 · Fortalecendo",days:["iniciante","resistencia","rest","iniciante","relax","resistencia","rest"] },
+    ]},
+  incontinencia: { name:"Incontinência", icon:"💧",
+    desc:"Foco em contrações rápidas e reflexo para perdas de esforço (tosse, espirro, riso).",
+    weeks:[
+      { title:"Semana 1 · Reflexo",        days:["iniciante","rapidas","rest","iniciante","rapidas","rest","relax"] },
+      { title:"Semana 2 · Rapidez",        days:["rapidas","resistencia","rest","rapidas","iniciante","rapidas","rest"] },
+      { title:"Semana 3 · Força + reflexo",days:["rapidas","resistencia","rapidas","rest","resistencia","rapidas","rest"] },
+      { title:"Semana 4 · Consolidação",   days:["rapidas","avancado","rest","rapidas","resistencia","misto","rest"] },
+    ]},
+  hipertonia: { name:"Assoalho tenso", icon:"🕊️",
+    desc:"Para quem tem o assoalho tenso demais: soltar antes de fortalecer.",
+    note:"Neste plano o foco é relaxar, não apertar. Se sentir dor, pare e procure um(a) fisioterapeuta pélvica.",
+    weeks:[
+      { title:"Semana 1 · Soltar",     days:["liberacao","relax","rest","liberacao","relax","rest","liberacao"] },
+      { title:"Semana 2 · Respirar",   days:["relax","liberacao","rest","relax","liberacao","relax","rest"] },
+      { title:"Semana 3 · Equilíbrio", days:["liberacao","iniciante","relax","rest","liberacao","iniciante","rest"] },
+      { title:"Semana 4 · Integração", days:["relax","iniciante","liberacao","rest","iniciante","relax","rest"] },
+    ]},
+};
+function activePlan(){ return PLANS[DB.plans.active] || PLANS.classico; }
+function planFlat(pl){ return pl.weeks.flatMap(w=>w.days); } // 28 entradas
+function planDoneCount(id){ return (DB.plans.progress&&DB.plans.progress[id])||0; }
 
 /* ---------- Mini-jogos (Modo Divertido) ----------
    Cada jogo é um treino com uma animação própria (campo "game"). */
@@ -79,6 +120,16 @@ const GAMES = [
   { id:"fogos", game:"fogos", icon:"🎆", name:"Show de Fogos", badge:"Festa",
     desc:"Carregue apertando e solte para estourar os fogos!",
     squeeze:4, hold:1, rest:3, reps:10 },
+  // v2.1 — desbloqueáveis por nível de progressão
+  { id:"borboleta", game:"borboleta", icon:"🦋", name:"Borboleta no Campo", badge:"Leveza",
+    desc:"Faça a borboleta voar entre as flores a cada contração.",
+    squeeze:3, hold:2, rest:4, reps:10, unlock:3 },
+  { id:"ondas", game:"ondas", icon:"🌊", name:"Ondas do Mar", badge:"Fluidez",
+    desc:"Levante a onda e faça o barquinho surfar.",
+    squeeze:4, hold:2, rest:4, reps:10, unlock:6 },
+  { id:"vagalume", game:"vagalume", icon:"✨", name:"Noite dos Vaga-lumes", badge:"Magia",
+    desc:"Acenda o vaga-lume e ilumine a noite.",
+    squeeze:2, hold:4, rest:5, reps:10, unlock:9 },
 ];
 
 /* ---------- Estado persistente (v2 com migração da v1) ---------- */
@@ -113,6 +164,9 @@ const DEFAULTS = {
   sessionsLog:[],      // [{t,name,game,sync,rpe}]
   challenge:{active:false,days:{}},           // desafio 28 dias
   reminder:{on:false,time:"20:00"},           // lembrete diário (v2)
+  plans:{active:"classico",progress:{}},      // planos temáticos (v2.1)
+  tipIdx:0,                                   // rotação das dicas (v2.1)
+  retroDismissed:"",                          // retrospecto dispensado na semana (v2.1)
   settings:{voice:true,sound:true,vibe:true,count:true,warm:true,auto:true,theme:"auto"}
 };
 let DB = Object.assign({}, DEFAULTS, loadData());
@@ -122,18 +176,40 @@ DB.settings = Object.assign({}, DEFAULTS.settings, DB.settings);
 DB.custom = Object.assign({}, DEFAULTS.custom, DB.custom);
 DB.challenge = Object.assign({active:false,days:{}}, DB.challenge);
 DB.reminder = Object.assign({on:false,time:"20:00"}, DB.reminder);
+DB.plans = Object.assign({active:"classico",progress:{}}, DB.plans);
+if(typeof DB.plans.progress!=="object" || !DB.plans.progress) DB.plans.progress={};
+// migração v2.0 -> v2.1: progresso do plano único vira o plano Clássico
+if(DB.planDone>0 && !DB.plans.progress.classico) DB.plans.progress.classico=DB.planDone;
 
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const todayKey = (d=new Date()) => d.toISOString().slice(0,10);
 
-function streak(){
-  let s=0; let d=new Date();
+/* Sequência com proteção (v2.1): 1 dia de falha por semana-calendário
+   não quebra a sequência, desde que a semana tenha ≥2 dias treinados. */
+function streakInfo(){
+  let s=0, shield=false;
+  let d=new Date();
   // se ainda não treinou hoje, começa a contar de ontem
   if(!DB.history[todayKey(d)]) d.setDate(d.getDate()-1);
-  while(DB.history[todayKey(d)]){ s++; d.setDate(d.getDate()-1); }
-  return s;
+  const skipUsed={};
+  for(let guard=0; guard<3660; guard++){
+    if(DB.history[todayKey(d)]){ s++; d.setDate(d.getDate()-1); continue; }
+    // dia sem treino: tenta usar a proteção da semana (1 por semana)
+    const wk=todayKey(weekStart(d));
+    let trained=0; const t=new Date(weekStart(d));
+    for(let i=0;i<7;i++){ if(DB.history[todayKey(t)]) trained++; t.setDate(t.getDate()+1); }
+    if(s>0 && !skipUsed[wk] && trained>=2){
+      const prev=new Date(d); prev.setDate(prev.getDate()-1);
+      if(DB.history[todayKey(prev)]){
+        skipUsed[wk]=true; shield=true; d=prev; continue;
+      }
+    }
+    break;
+  }
+  return {days:s, shield:shield};
 }
+function streak(){ return streakInfo().days; }
 
 /* ============================================================
    TEMA (v2) — auto / claro / escuro
@@ -176,13 +252,64 @@ const LEVELS = [
 ];
 function levelProgram(n){ // n = 1..12
   const L=LEVELS[n-1];
-  return {id:"lvl"+n, icon:"⭐", name:"Nível "+n, level:n,
+  const pos = n<=4 ? "deitada" : n<=8 ? "sentada" : "empe";
+  return {id:"lvl"+n, icon:"⭐", name:"Nível "+n, level:n, pos:pos,
     squeeze:L.squeeze, hold:L.hold, rest:L.rest, reps:L.reps};
 }
 function customProgram(){
   const c=DB.custom;
-  return {id:"custom", icon:"🎚️", name:"Meu treino",
+  return {id:"custom", icon:"🎚️", name:"Meu treino", pos:"sentada",
     squeeze:c.squeeze, hold:c.hold, rest:c.rest, reps:c.reps};
+}
+
+/* ---------- Posições sugeridas (v2.1) ----------
+   Ilustrações SVG minimalistas em traço rosa. */
+const POS = {
+  deitada:{ label:"Deitada, joelhos dobrados 🛏️",
+    svg:`<svg viewBox="0 0 80 50" width="80" height="50" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <line x1="6" y1="42" x2="74" y2="42" opacity=".4"/>
+      <circle cx="15" cy="34" r="5"/>
+      <path d="M20 36 L40 37 L52 37"/>
+      <path d="M52 37 L58 24 L64 37"/>
+      <path d="M40 37 L46 25 L52 37" opacity=".55"/>
+    </svg>` },
+  sentada:{ label:"Sentada, coluna ereta 🪑",
+    svg:`<svg viewBox="0 0 80 50" width="80" height="50" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <circle cx="38" cy="10" r="5"/>
+      <path d="M38 15 L38 30 L50 30 L50 44"/>
+      <path d="M38 22 L46 27"/>
+      <line x1="56" y1="18" x2="56" y2="44" opacity=".4"/>
+      <line x1="50" y1="44" x2="60" y2="44" opacity=".4"/>
+      <line x1="30" y1="44" x2="44" y2="44" opacity=".4"/>
+    </svg>` },
+  empe:{ label:"Em pé, pés na largura do quadril 🧍‍♀️",
+    svg:`<svg viewBox="0 0 80 50" width="80" height="50" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <circle cx="40" cy="8" r="5"/>
+      <path d="M40 13 L40 30"/>
+      <path d="M40 18 L32 26 M40 18 L48 26"/>
+      <path d="M40 30 L35 45 M40 30 L45 45"/>
+      <line x1="24" y1="46" x2="56" y2="46" opacity=".4"/>
+    </svg>` },
+};
+
+/* ---------- Dicas educativas rotativas (v2.1) ---------- */
+const TIPS = [
+  "Não prenda a respiração durante a contração — continue respirando normalmente.",
+  "Barriga, coxas e glúteos ficam relaxados: só o assoalho pélvico trabalha.",
+  "Relaxar completamente entre as contrações vale tanto quanto apertar.",
+  "Evite treinar com a bexiga muito cheia — esvazie antes da sessão.",
+  "Não treine segurando o xixi de verdade no banheiro — é só uma imagem para aprender.",
+  "Qualidade vale mais que quantidade: poucas contrações bem-feitas rendem mais.",
+  "Sentiu dor? Pare. Dor não faz parte do treino — procure um(a) fisioterapeuta pélvica.",
+  "A contração certa é para dentro e para cima, como se sugasse suavemente.",
+  "Constância é o segredo: alguns minutos por dia superam uma sessão longa por semana.",
+  "Se não sente o músculo, tente deitada primeiro — é a posição mais fácil de perceber.",
+];
+function nextTip(){
+  const t=TIPS[(DB.tipIdx||0)%TIPS.length];
+  DB.tipIdx=((DB.tipIdx||0)+1)%TIPS.length;
+  saveData();
+  return t;
 }
 
 /* ---------- Semana / meta ---------- */
@@ -208,12 +335,16 @@ const ACH = [
   {id:"streak7",em:"⭐", nm:"7 dias seguidos", test:()=>streak()>=7||DB.best>=7},
   {id:"streak30",em:"👑",nm:"30 dias",         test:()=>DB.best>=30||streak()>=30},
   {id:"min60",  em:"⏱️", nm:"60 minutos",      test:()=>DB.totalSeconds>=3600},
-  {id:"plan",   em:"📅", nm:"Plano completo",  test:()=>DB.planDone>=28},
+  {id:"plan",   em:"📅", nm:"Plano completo",  test:()=>DB.planDone>=28||Object.values(DB.plans.progress||{}).some(v=>v>=28)},
   {id:"lvl6",   em:"🥈", nm:"Nível 6",         test:()=>DB.levelDone>=6},
   {id:"lvl12",  em:"🥇", nm:"Mestra Kegel",    test:()=>DB.levelDone>=12},
   {id:"allgames",em:"🎮",nm:"Todos os jogos",  test:()=>GAMES.every(g=>(DB.gameRecords[g.id]||0)>0)},
   {id:"diary",  em:"📔", nm:"Diário iniciado", test:()=>Object.keys(DB.symptoms).length>=1},
   {id:"chal",   em:"🏆", nm:"Desafio 28 dias", test:()=>challengeCount()>=28},
+  // jornada de 90 dias (v2.1) — dias distintos treinados
+  {id:"j30", em:"🥉", nm:"Jornada: 30 dias", test:()=>Object.keys(DB.history).length>=30},
+  {id:"j60", em:"🥈", nm:"Jornada: 60 dias", test:()=>Object.keys(DB.history).length>=60},
+  {id:"j90", em:"🥇", nm:"Jornada: 90 dias", test:()=>Object.keys(DB.history).length>=90},
 ];
 function checkAchievements(){
   const novas=[];
@@ -277,6 +408,34 @@ function beep(freq, dur=0.12, type="sine"){
     g.gain.exponentialRampToValueAtTime(0.3, t+0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
     o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+
+/* ---------- Som de respiração (v2.1) ----------
+   Ruído filtrado com envelope suave: swell que sobe ao inspirar
+   e desce ao expirar. Nada de arquivos — tudo sintetizado.     */
+let breathNoiseBuf=null;
+function breathSound(inhale){
+  if(!DB.settings.sound) return;
+  const ctx=ensureCtx(); if(!ctx) return;
+  try{
+    if(!breathNoiseBuf){
+      const len=ctx.sampleRate*3;
+      breathNoiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+      const d=breathNoiseBuf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    }
+    const t=ctx.currentTime, dur=2.7;
+    const src=ctx.createBufferSource(); src.buffer=breathNoiseBuf;
+    const f=ctx.createBiquadFilter(); f.type="bandpass"; f.Q.value=0.9;
+    const g=ctx.createGain();
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    if(inhale){ f.frequency.setValueAtTime(550,t); f.frequency.linearRampToValueAtTime(950,t+dur); }
+    else      { f.frequency.setValueAtTime(750,t); f.frequency.linearRampToValueAtTime(380,t+dur); }
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.14, t+dur*0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    src.start(t); src.stop(t+dur+0.05);
   }catch(e){}
 }
 
@@ -391,9 +550,13 @@ window.handleAndroidBack = function(){
 
 /* ---------- Tela inicial ---------- */
 function renderHome(){
-  $("#stStreak").textContent = streak();
+  const si=streakInfo();
+  $("#stStreak").innerHTML = si.shield
+    ? `${si.days}<span class="shield" title="Proteção de sequência usada esta semana">🛡️</span>`
+    : String(si.days);
   $("#stTotal").textContent  = DB.totalSessions;
   $("#stReps").textContent   = DB.totalReps;
+  renderRetro();
   renderMeta();
   renderGarden();
   renderChallenge();
@@ -422,23 +585,73 @@ function renderHome(){
 function renderGames(){
   const list=$("#gameList"); list.innerHTML="";
   GAMES.forEach(g=>{
+    const locked = g.unlock && DB.levelDone < g.unlock;   // (v2.1)
     const rec=DB.gameRecords[g.id]||0;
     const recHtml=rec?`<span class="badge gold">🏆 ${rec}</span>`:"";
     const div=document.createElement("div");
-    div.className="program";
+    div.className="program"+(locked?" locked-game":"");
     div.setAttribute("role","button");
-    div.setAttribute("aria-label","Jogar "+g.name);
-    div.innerHTML=`
-      <div class="ic">${g.icon}</div>
-      <div class="info">
-        <h3>${g.name}</h3>
-        <p>${g.desc}</p>
-        <span class="badge">🎮 ${g.badge}</span> ${recHtml}
-      </div>
-      <div class="lock">›</div>`;
-    div.onclick=()=>startProgram(g);
+    if(locked){
+      div.setAttribute("aria-label",`${g.name} bloqueado — alcance o nível ${g.unlock}`);
+      div.innerHTML=`
+        <div class="ic">🔒</div>
+        <div class="info">
+          <h3>${g.name}</h3>
+          <p>Alcance o <b>nível ${g.unlock}</b> de progressão para desbloquear.</p>
+          <span class="badge">🎮 ${g.badge}</span>
+        </div>
+        <div class="lock">🔒</div>`;
+    } else {
+      div.setAttribute("aria-label","Jogar "+g.name);
+      div.innerHTML=`
+        <div class="ic">${g.icon}</div>
+        <div class="info">
+          <h3>${g.name}</h3>
+          <p>${g.desc}</p>
+          <span class="badge">🎮 ${g.badge}</span> ${recHtml}
+        </div>
+        <div class="lock">›</div>`;
+      div.onclick=()=>startProgram(g);
+    }
     list.appendChild(div);
   });
+}
+
+/* ---------- Retrospecto semanal in-app (v2.1) ----------
+   Aparece às segundas (e domingo ≥18h) comparando a semana
+   passada com a anterior. Pode ser dispensado.            */
+function weekRange(offset){ // offset 0 = semana atual, -1 = passada…
+  const ws=weekStart(); ws.setDate(ws.getDate()+offset*7);
+  const we=new Date(ws); we.setDate(we.getDate()+7);
+  return [ws,we];
+}
+function weekStats(offset){
+  const [ws,we]=weekRange(offset);
+  const sess=DB.sessionsLog.filter(s=>s.t>=ws.getTime()&&s.t<we.getTime()).length;
+  let reps=0; const d=new Date(ws);
+  for(let i=0;i<7;i++){ reps+=DB.history[todayKey(d)]||0; d.setDate(d.getDate()+1); }
+  return {sess,reps};
+}
+function renderRetro(){
+  const card=$("#retroCard"); if(!card) return;
+  const now=new Date();
+  const show = now.getDay()===1 || (now.getDay()===0 && now.getHours()>=18);
+  const wk=todayKey(weekStart());
+  if(!show || DB.retroDismissed===wk){ card.style.display="none"; return; }
+  const last=weekStats(-1), prev=weekStats(-2);
+  if(last.sess===0 && prev.sess===0){ card.style.display="none"; return; }
+  const diff=last.sess-prev.sess;
+  const msg = diff>0 ? `+${diff} que na semana anterior 🎉`
+            : diff===0 ? "mesmo ritmo da semana anterior 👏"
+            : "um pouco menos que na anterior — esta semana é sua!";
+  card.style.display="";
+  card.innerHTML=`
+    <button class="retro-close" aria-label="Dispensar retrospecto">✕</button>
+    <h3>Retrospecto da semana 📬</h3>
+    <p class="sub2">Semana passada: <b>${last.sess} ${last.sess===1?"sessão":"sessões"}</b> e <b>${last.reps} contrações</b> — ${msg}</p>`;
+  card.querySelector(".retro-close").onclick=()=>{
+    DB.retroDismissed=wk; saveData(); card.style.display="none";
+  };
 }
 
 /* ---------- Meta semanal ---------- */
@@ -560,6 +773,7 @@ function startProgram(p, planMode){
     paused:true, doneReps:0, elapsed:0, planMode:!!planMode,
     game:p.game||null, level:0, levelNum:p.level||null, pressing:false, score:0, combo:0,
     repGood:0, repTotal:0, sessGood:0, sessTotal:0, t:0, blooms:[], stars:[], fw:[], ctx:null,
+    pat:null, breathIn:false, gs:{},
     doWarm: DB.settings.warm && !p.game   // aquecimento só em treinos normais
   };
   keepScreenOn(true);                     // (v2) mantém a tela acesa
@@ -571,6 +785,13 @@ function startProgram(p, planMode){
   $("#exProgress").textContent=`0 de ${p.reps} contrações`;
   $("#ringWrap").className="ring-wrap";
   setRing(0);
+  // (v2.1) posição sugerida + dica antes de começar
+  const pos=POS[p.pos]||POS.sentada;
+  $("#posArt").innerHTML=pos.svg;
+  $("#posText").textContent="Posição sugerida: "+pos.label;
+  $("#tipText").textContent=nextTip();
+  $("#preInfo").style.display="";
+  $("#btnPocket").style.display="none";
   setupGameView();
   $("#btnPause").textContent="Iniciar";
   show("exerciseScreen");
@@ -599,40 +820,61 @@ function setRing(frac){ // frac 0..1 preenchido
   $("#ringFg").style.strokeDashoffset = CIRC*(1-frac);
 }
 
+/* padrão da repetição atual: treinos "misto" alternam padrões (v2.1) */
+function curPat(){
+  if(!session) return null;
+  return session.pat || session.p;
+}
+/* respiração guiada no aquecimento/desaquecimento (v2.1) */
+function breathStep(inhale){
+  session.breathIn=inhale;
+  $("#phaseWord").textContent=inhale?"INSPIRA":"EXPIRA";
+  const pulse=$("#pulse");
+  pulse.style.transition="transform 2.8s ease-in-out";
+  pulse.style.transform=inhale?"scale(1.12)":"scale(0.8)";
+  breathSound(inhale);
+}
 function nextPhase(){
   const p=session.p;
   // ---- Aquecimento inicial ----
   if(session.phase==="ready" && session.doWarm){
     session.phase="warmup"; session.remaining=12;
     $("#ringWrap").className="ring-wrap";
-    $("#phaseWord").textContent="RESPIRE";
-    $("#hint").textContent="Aquecimento — inspire e expire fundo";
-    speak("Vamos aquecer. Respire fundo."); updateCount(); return;
+    $("#hint").textContent="Aquecimento — siga a respiração";
+    speak("Vamos aquecer. Siga a respiração.");
+    breathStep(true);
+    updateCount(); return;
   }
   if(session.phase==="ready" || session.phase==="warmup" || session.phase==="rest"){
+    // saindo da respiração, restaura a animação rápida da bola
+    $("#pulse").style.transition="";
     // próxima contração... ou fim
     if(session.rep>=p.reps){
       if(session.doWarm){ // ---- Desaquecimento ----
         session.phase="cooldown"; session.remaining=12;
         $("#ringWrap").className="ring-wrap phase-rest";
-        $("#phaseWord").textContent="RELAXE";
         $("#hint").textContent="Desaquecimento — solte tudo e respire";
-        speak("Muito bem. Agora relaxe e respire."); updateCount(); return;
+        speak("Muito bem. Agora relaxe e respire.");
+        breathStep(true);
+        updateCount(); return;
       }
       return finishSession();
     }
     session.rep++;
+    session.pat = p.mix ? p.mix[(session.rep-1)%p.mix.length] : p;   // (v2.1)
     session.phase="squeeze";
-    session.remaining=p.squeeze;
+    session.remaining=session.pat.squeeze;
     session.repGood=0; session.repTotal=0; // reinicia sincronia da repetição
     $("#ringWrap").className="ring-wrap";
     $("#phaseWord").textContent="APERTA";
-    $("#hint").textContent="Contraia o assoalho pélvico";
+    $("#hint").textContent= p.mix
+      ? (session.pat.hold>0 ? "Contração longa — aperte e prepare para segurar" : "Contração rápida — aperte forte!")
+      : "Contraia o assoalho pélvico";
     beep(660,0.15); vibrate(120); speak("Aperta");
   } else if(session.phase==="squeeze"){
-    if(p.hold>0){
+    if(curPat().hold>0){
       session.phase="hold";
-      session.remaining=p.hold;
+      session.remaining=curPat().hold;
       $("#ringWrap").className="ring-wrap phase-hold";
       $("#phaseWord").textContent="SEGURA";
       $("#hint").textContent="Mantenha firme, respirando normal";
@@ -649,9 +891,8 @@ function nextPhase(){
   updateCount();
 }
 function goRest(){
-  const p=session.p;
   session.phase="rest";
-  session.remaining=p.rest;
+  session.remaining=curPat().rest;
   $("#ringWrap").className="ring-wrap phase-rest";
   $("#phaseWord").textContent="SOLTA";
   $("#hint").textContent="Relaxe completamente";
@@ -695,7 +936,7 @@ function updateCount(){
 }
 
 function phaseDuration(){
-  const p=session.p;
+  const p=curPat();
   if(session.phase==="warmup"||session.phase==="cooldown") return 12;
   return session.phase==="squeeze"?p.squeeze : session.phase==="hold"?p.hold : session.phase==="rest"?p.rest : 1;
 }
@@ -707,11 +948,18 @@ function tick(){
   const dur=phaseDuration();
   const frac = dur>0 ? (dur-session.remaining+1)/dur : 1;
   setRing(frac);
-  const pulse=$("#pulse");
-  pulse.style.transform = session.phase==="rest" ? "scale(0.82)" : "scale(1.08)";
+  const breathing = session.phase==="warmup"||session.phase==="cooldown";
+  if(!breathing){
+    const pulse=$("#pulse");
+    pulse.style.transform = session.phase==="rest" ? "scale(0.82)" : "scale(1.08)";
+  }
 
   session.remaining--;
   updateCount();
+  // respiração guiada: alterna inspira/expira a cada 3s (v2.1)
+  if(breathing && session.remaining>0 && session.remaining%3===0){
+    breathStep(!session.breathIn);
+  }
   if(session.remaining<=0){
     // pequena pausa visual antes da próxima fase
     setTimeout(()=>{ if(session && !session.paused) nextPhase(); }, 150);
@@ -722,6 +970,8 @@ function togglePause(){
   if(!session) return;
   if(session.phase==="ready"){
     session.paused=false;
+    $("#preInfo").style.display="none";      // (v2.1) esconde posição/dica
+    $("#btnPocket").style.display="";        // (v2.1) libera o modo bolso
     nextPhase();
     $("#btnPause").textContent="Pausar";
     if(!timer) timer=setInterval(tick,1000);
@@ -732,10 +982,31 @@ function togglePause(){
   if(session.paused) $("#hint").textContent="Pausado";
 }
 
+/* ---------- Modo bolso (v2.1) ---------- */
+function pocketOff(){
+  try{ $("#pocketOverlay").classList.remove("show"); }catch(e){}
+  nativeCall("stopBlindMode");
+}
+$("#btnPocket").onclick=()=>{
+  if(!session) return;
+  nativeCall("startBlindMode");
+  $("#pocketOverlay").classList.add("show");
+  vibrate(80);
+};
+(function(){
+  let lastTap=0;
+  $("#pocketOverlay").addEventListener("click",()=>{
+    const now=Date.now();
+    if(now-lastTap<450){ pocketOff(); vibrate(40); }
+    lastTap=now;
+  });
+})();
+
 let lastLog=null;   // entrada do log p/ avaliação de esforço
 function finishSession(){
   clearInterval(timer); timer=null;
   keepScreenOn(false);                    // (v2) libera a tela
+  pocketOff();                            // (v2.1) desliga o modo bolso
   const p=session.p;
   const k=todayKey();
   const isGame=!!session.game, gameId=p.id, score=session.score;
@@ -746,7 +1017,11 @@ function finishSession(){
   DB.totalSessions++;
   DB.totalReps+=p.reps;
   DB.totalSeconds+=session.elapsed;
-  if(session.planMode && DB.planDone<PLAN_FLAT.length) DB.planDone++;
+  if(session.planMode){                   // (v2.1) progresso por plano
+    const pid=DB.plans.active;
+    const cur=planDoneCount(pid);
+    if(cur<28) DB.plans.progress[pid]=cur+1;
+  }
 
   // recorde de jogo
   let novoRecorde=false;
@@ -780,9 +1055,13 @@ function finishSession(){
   // reset visual da avaliação de esforço
   document.querySelectorAll("#effort button").forEach(b=>b.classList.remove("on"));
 
+  // dica educativa na conclusão (v2.1)
+  try{ $("#doneTip").textContent=nextTip(); }catch(e){}
+
   stopGame();
   session=null;
 
+  pushWeeklyStats();                      // (v2.1) atualiza o resumo semanal nativo
   checkAchievements();
   if(novoRecorde) toast("🏆 Novo recorde!");
   else if(nivelDestravado) toast(`🔓 Nível ${nivelDestravado} liberado!`);
@@ -799,6 +1078,7 @@ function stopGame(){
 function quitSession(){
   clearInterval(timer); timer=null;
   keepScreenOn(false);                    // (v2) libera a tela
+  pocketOff();                            // (v2.1) desliga o modo bolso
   stopGame();
   session=null;
   stopSpeak();
@@ -856,31 +1136,51 @@ function drawGame(){
   window.addEventListener("pointerup",()=>set(false));
 })();
 
-/* ---------- Plano ---------- */
+/* ---------- Planos temáticos (v2.1) ---------- */
 function renderPlan(){
-  const total=PLAN_FLAT.length;
-  const done=Math.min(DB.planDone,total);
+  // seletor de plano
+  const seg=$("#planSeg"); seg.innerHTML="";
+  Object.entries(PLANS).forEach(([id,pl])=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.innerHTML=`${pl.icon} ${pl.name}`;
+    b.classList.toggle("on", id===DB.plans.active);
+    b.setAttribute("aria-label","Plano "+pl.name);
+    b.onclick=()=>{ DB.plans.active=id; saveData(); renderPlan(); };
+    seg.appendChild(b);
+  });
+
+  const pl=activePlan();
+  const flat=planFlat(pl);
+  const total=flat.length;
+  const done=Math.min(planDoneCount(DB.plans.active),total);
   const pct=Math.round(done/total*100);
   $("#planFill").style.width=pct+"%";
   $("#planPct").textContent=pct+"%";
+
+  // descrição e alerta médico do plano
+  const note=$("#planNote");
+  note.style.display="";
+  note.innerHTML=`<b>${pl.icon} ${pl.name}:</b> ${pl.desc}`+
+    (pl.note?`<br><span class="plan-warn">⚠️ ${pl.note}</span>`:"");
 
   const card=$("#todayCard");
   if(done>=total){
     $("#planDayLabel").textContent="Plano concluído!";
     card.innerHTML=`<div class="tag">Parabéns 🎉</div>
       <h3>Você completou as 4 semanas!</h3>
-      <p>Continue com treinos avulsos ou recomece o plano quando quiser.</p>
+      <p>Experimente outro plano ou recomece este quando quiser.</p>
       <button class="btn btn-ghost btn-block" id="btnRestartPlan">Recomeçar plano</button>`;
-    $("#btnRestartPlan").onclick=()=>{ if(confirm("Recomeçar o plano do dia 1?")){ DB.planDone=0; saveData(); renderPlan(); } };
+    $("#btnRestartPlan").onclick=()=>{ if(confirm("Recomeçar o plano do dia 1?")){ DB.plans.progress[DB.plans.active]=0; saveData(); renderPlan(); } };
   } else {
     $("#planDayLabel").textContent=`Dia ${done+1} de ${total}`;
-    const id=PLAN_FLAT[done];
+    const id=flat[done];
     if(id==="rest"){
       card.innerHTML=`<div class="tag">Hoje</div>
         <h3>😴 Dia de descanso</h3>
         <p>Seus músculos se fortalecem no descanso. Aproveite!</p>
         <button class="btn btn-primary btn-block" id="btnRest">Marcar como concluído</button>`;
-      $("#btnRest").onclick=()=>{ DB.planDone++; saveData(); vibrate(80); renderPlan(); };
+      $("#btnRest").onclick=()=>{ DB.plans.progress[DB.plans.active]=done+1; saveData(); vibrate(80); renderPlan(); };
     } else {
       const p=PROG[id];
       card.innerHTML=`<div class="tag">Treino de hoje</div>
@@ -892,7 +1192,7 @@ function renderPlan(){
   }
 
   const list=$("#weeksList"); list.innerHTML="";
-  PLAN.forEach((w,wi)=>{
+  pl.weeks.forEach((w,wi)=>{
     const div=document.createElement("div");
     div.className="week";
     let daysHtml="";
@@ -914,7 +1214,8 @@ function renderProgress(){
   $("#pgStreak").textContent=streak();
   $("#pgBest").textContent=DB.best;
   $("#pgMin").textContent=Math.round(DB.totalSeconds/60);
-  renderChart(); renderSpark(); renderDiary(); renderBadges(); renderRecords();
+  renderChart(); renderSpark(); renderDiary(); renderCorr(); renderJourney();
+  renderBadges(); renderRecords();
   const cal=$("#calendar"); cal.innerHTML="";
   for(let i=27;i>=0;i--){
     const d=new Date(); d.setDate(d.getDate()-i);
@@ -1008,6 +1309,107 @@ function renderDiary(){
     row.innerHTML=`<span>${dt.getDate()}/${dt.getMonth()+1}</span><span>${parts.join(" · ")}</span>`;
     hist.appendChild(row);
   });
+}
+
+/* ---------- Sintomas × treino (v2.1) ----------
+   Últimas 8 semanas: sessões de treino vs média de perdas do diário. */
+function renderCorr(){
+  const box=$("#corrChart"), msg=$("#corrMsg"), leg=$("#corrLegend");
+  if(!box) return;
+  box.innerHTML="";
+  const weeks=[];
+  for(let off=-7; off<=0; off++){
+    const [ws,we]=weekRange(off);
+    const sess=DB.sessionsLog.filter(s=>s.t>=ws.getTime()&&s.t<we.getTime()).length;
+    let leakSum=0, leakN=0;
+    const d=new Date(ws);
+    for(let i=0;i<7;i++){
+      const s=DB.symptoms[todayKey(d)];
+      if(s && s.leaks!=null){ leakSum+=s.leaks; leakN++; }
+      d.setDate(d.getDate()+1);
+    }
+    weeks.push({ws, sess, leak: leakN? leakSum/leakN : null});
+  }
+  const withDiary=weeks.filter(w=>w.leak!=null);
+  const anyData=weeks.some(w=>w.sess>0)||withDiary.length>0;
+  if(!anyData){
+    msg.textContent="Preencha o diário e treine para descobrir padrões.";
+    leg.style.display="none"; return;
+  }
+  // barras (sessões em rosa, perdas em roxo)
+  const maxSess=Math.max(4,...weeks.map(w=>w.sess));
+  weeks.forEach(w=>{
+    const row=document.createElement("div"); row.className="corr-row";
+    const lbl=`${w.ws.getDate()}/${w.ws.getMonth()+1}`;
+    const sw=Math.round((w.sess/maxSess)*100);
+    const lw=w.leak==null?0:Math.round((w.leak/3)*100);
+    row.innerHTML=`<span class="corr-lbl">${lbl}</span>
+      <span class="corr-bars">
+        <i class="corr-bar corr-sess" style="width:${sw}%"></i>
+        <i class="corr-bar corr-leak" style="width:${lw}%${w.leak==null?';opacity:.15':''}"></i>
+      </span>`;
+    box.appendChild(row);
+  });
+  leg.style.display="";
+  // insight de verdade, só com diário suficiente
+  if(withDiary.length<3){
+    msg.textContent="Continue preenchendo o diário — com 3+ semanas aparecem os padrões.";
+    return;
+  }
+  const hi=withDiary.filter(w=>w.sess>=4), lo=withDiary.filter(w=>w.sess<4);
+  if(hi.length && lo.length){
+    const avg=a=>a.reduce((x,w)=>x+w.leak,0)/a.length;
+    const ah=avg(hi), al=avg(lo);
+    if(al>0 && ah<al){
+      const p=Math.round((1-ah/al)*100);
+      msg.textContent=`Nas semanas com 4+ treinos, suas perdas médias foram ${p}% menores 💡`;
+      return;
+    }
+  }
+  msg.textContent="Continue registrando para ver padrões — constância traz resultado.";
+}
+
+/* ---------- Jornada de 90 dias (v2.1) ---------- */
+function renderJourney(){
+  const days=Object.keys(DB.history).length;
+  const fill=$("#journeyFill"); if(!fill) return;
+  fill.style.width=Math.min(100, Math.round(days/90*100))+"%";
+  $("#jm30").classList.toggle("on", days>=30);
+  $("#jm60").classList.toggle("on", days>=60);
+  $("#jm90").classList.toggle("on", days>=90);
+  $("#journeyMsg").textContent = days>=90
+    ? `${days} dias de treino — jornada completa! Você é ouro 🥇`
+    : days>=60 ? `${days} dias — faltam ${90-days} para o ouro! 🥇`
+    : days>=30 ? `${days} dias — a prata vem aos 60! 🥈`
+    : days>0   ? `${days} de 90 dias treinados. O bronze vem aos 30! 🥉`
+    : "Treine em 90 dias diferentes e conquiste as medalhas.";
+  const btn=$("#btnCert");
+  btn.style.display = days>=90 ? "" : "none";
+  btn.onclick=()=>{
+    const hoje=new Date();
+    const texto=
+`🎖️ CERTIFICADO — APERTA & SOLTA 🎖️
+
+Jornada de 90 dias concluída em ${hoje.getDate()}/${hoje.getMonth()+1}/${hoje.getFullYear()}!
+
+🌸 ${days} dias de treino
+💪 ${DB.totalReps} contrações
+⏱️ ${Math.round(DB.totalSeconds/60)} minutos de dedicação
+🔥 Melhor sequência: ${DB.best} dias
+
+Cuidar de si é um ato de amor. Parabéns!`;
+    if(hasNative() && typeof window.Native.shareText==="function"){
+      try{ window.Native.shareText("Meu certificado Aperta & Solta 🎖️", texto); return; }catch(e){}
+    }
+    try{ if(navigator.share){ navigator.share({title:"Certificado", text:texto}).catch(()=>{}); return; } }catch(e){}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(texto).then(()=>toast("Certificado copiado! 🎖️"),()=>{});
+        return;
+      }
+    }catch(e){}
+    toast("Compartilhamento indisponível 😕");
+  };
 }
 
 /* ---------- Conquistas ---------- */
@@ -1115,9 +1517,43 @@ document.querySelectorAll("#themeSeg button").forEach(b=>{
   time.onchange=()=>{ if(tgl.checked){ applyReminder(true); } else { DB.reminder.time=time.value||"20:00"; saveData(); } };
 })();
 
+/* ---------- Resumo semanal (v2.1) ----------
+   O JS compõe o texto; o Android mostra a notificação no domingo. */
+function pushWeeklyStats(){
+  try{
+    const w=weekStats(0);
+    const st=streak();
+    let text;
+    if(w.sess===0){
+      text="Ainda sem sessões esta semana. Alguns minutinhos já fazem diferença 💗";
+    } else {
+      text=`${w.sess} ${w.sess===1?"sessão":"sessões"} e ${w.reps} contrações até agora.`;
+      if(st>1) text+=` Sequência de ${st} dias! 🔥`;
+      const goal=DB.goalPerWeek;
+      text+= w.sess>=goal ? " Meta da semana batida 🎉" : ` Faltam ${goal-w.sess} para a meta.`;
+    }
+    nativeCall("updateWeeklyStats", "Seu resumo da semana 🌸", text);
+  }catch(e){}
+}
+(function(){
+  const tgl=$("#setWeekly"), note=$("#weeklyNote");
+  if(!hasNative()){
+    tgl.disabled=true;
+    note.style.display="";
+    return;
+  }
+  try{ tgl.checked = String(nativeCall("getWeeklySummary")||"")==="1"; }catch(e){}
+  tgl.onchange=()=>{
+    nativeCall("setWeeklySummary", !!tgl.checked);
+    toast(tgl.checked ? "Resumo semanal ativado — até domingo! 📬" : "Resumo semanal desativado");
+    if(tgl.checked) pushWeeklyStats();
+  };
+})();
+
 /* ---------- Backup e restauração (v2) ---------- */
 const BACKUP_KEYS=["history","totalSessions","totalReps","totalSeconds","best","planDone","levelDone",
-  "custom","goalPerWeek","achievements","gameRecords","symptoms","sessionsLog","challenge","settings"];
+  "custom","goalPerWeek","achievements","gameRecords","symptoms","sessionsLog","challenge","settings",
+  "plans","tipIdx"];
 
 function openImportBox(){
   const box=$("#importBox");
@@ -1173,6 +1609,9 @@ $("#btnImportGo").onclick=()=>{
   DB.custom=Object.assign({},DEFAULTS.custom,DB.custom);
   DB.challenge=Object.assign({active:false,days:{}},DB.challenge);
   DB.reminder=Object.assign({on:false,time:"20:00"},DB.reminder);
+  DB.plans=Object.assign({active:"classico",progress:{}},DB.plans);
+  if(typeof DB.plans.progress!=="object" || !DB.plans.progress) DB.plans.progress={};
+  if(DB.planDone>0 && !DB.plans.progress.classico) DB.plans.progress.classico=DB.planDone;
   DB.onboarded=true;
   saveData();
   refreshSettingsUI();
@@ -1274,3 +1713,4 @@ if(!DB.onboarded){
   showSlide(0);
 }
 renderHome();
+pushWeeklyStats();   // (v2.1) mantém o resumo semanal nativo atualizado
