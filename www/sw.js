@@ -1,9 +1,11 @@
 /* Service worker: cache offline simples (apenas quando servido via http). */
-const CACHE = 'pranayama-v1';
+const CACHE = 'pranayama-v2';
 const ASSETS = [
   'index.html',
   'css/style.css',
   'js/app.js',
+  'js/audio.js',
+  'js/illus.js',
   'manifest.webmanifest',
   'icons/icon.svg'
 ];

@@ -13,11 +13,11 @@ Requisito: Android 8.0 (Oreo) ou superior.
 
 ## ✨ Funcionalidades
 
-- **11 técnicas de pranayama** com objetivo, benefícios, passo a passo e cuidados:
+- **11 técnicas de pranayama** com objetivo, benefícios, **ilustração instrutiva de posição e gesto**, passo a passo e cuidados:
   - 🌱 **Iniciante**: Respiração Diafragmática, Respiração Completa (Dirga), Respiração Quadrada (Sama Vritti), Abelha (Bhramari), Alternada (Nadi Shodhana) e 4-7-8
   - 🔥 **Avançado**: Vitoriosa (Ujjayi), Alternada com Retenção, Solar (Surya Bhedana), Brilho do Crânio (Kapalabhati) e Fole (Bhastrika)
 - **Sessão guiada com sol animado** ☀️ — o sol cresce na inspiração, brilha na retenção e recolhe na expiração; céu estrelado no modo escuro
-- **Guia por voz** (TTS pt-BR nativo do Android), **sons** (bipes de fase, toques de ritmo, gongo final) e **vibração**
+- **Guia por voz** (TTS pt-BR nativo do Android), **sons meditativos** (sinos de fase, metrônomo, gongo final e **som ambiente de ondas** opcional) e **vibração**
 - Técnicas rítmicas (Kapalabhati/Bhastrika) com **metrônomo sonoro** e contagem de respirações
 - Narinas indicadas em tempo real na respiração alternada e solar
 - **2 planos de 14 dias**: Jornada Iniciante e Jornada Avançada, com progressão diária e dias desbloqueáveis

@@ -22,7 +22,7 @@ function todayKey(d) {
 
 /* ---------- estado persistente ---------- */
 const DEFAULT_STATE = {
-  settings: { voice: true, sound: true, vib: true, theme: 'auto', reminder: '' },
+  settings: { voice: true, sound: true, amb: true, vib: true, theme: 'auto', reminder: '' },
   history: [],            // {d:'YYYY-MM-DD', nome, min, ts}
   plans: { iniciante: [], avancado: [] },  // dias concluídos (números 1..14)
   activePlan: 'iniciante'
@@ -296,42 +296,26 @@ const TIPS = [
 ];
 
 /* ============================================================
-   ÁUDIO — bipes e sinos com WebAudio
+   ÁUDIO — delega ao motor PranaAudio (js/audio.js)
    ============================================================ */
-let audioCtx = null;
 function ensureAudio() {
-  if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-    catch (e) { audioCtx = null; }
-  }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  try { PranaAudio.ensure(); } catch (e) { }
 }
 
-function tone(freqStart, freqEnd, dur, vol, type) {
-  if (!S.settings.sound || !audioCtx) return;
-  try {
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = type || 'sine';
-    const t0 = audioCtx.currentTime;
-    o.frequency.setValueAtTime(freqStart, t0);
-    if (freqEnd && freqEnd !== freqStart) {
-      o.frequency.linearRampToValueAtTime(freqEnd, t0 + dur);
-    }
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol || 0.2, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(t0); o.stop(t0 + dur + 0.05);
-  } catch (e) { }
-}
+const sfx = {};
+['in', 'out', 'hold', 'tick', 'transition', 'gong'].forEach((k) => {
+  sfx[k] = () => {
+    if (!S.settings.sound) return;
+    try { PranaAudio.sfx[k](); } catch (e) { }
+  };
+});
 
-const sfx = {
-  in: () => tone(392, 587, 0.5, 0.18),
-  out: () => tone(587, 349, 0.6, 0.18),
-  hold: () => tone(523, 523, 0.25, 0.14),
-  tick: () => tone(880, 880, 0.07, 0.12, 'triangle'),
-  gong: () => { tone(660, 660, 1.4, 0.22); setTimeout(() => tone(440, 440, 1.8, 0.16), 120); }
+const amb = {
+  start() {
+    if (!S.settings.sound || !S.settings.amb) return;
+    try { PranaAudio.ambience.start(); } catch (e) { }
+  },
+  stop() { try { PranaAudio.ambience.stop(); } catch (e) { } }
 };
 
 /* ---------- voz e vibração ---------- */
@@ -475,6 +459,7 @@ function startSession(built, onFinish) {
   $('#sessPause').textContent = '⏸ Pausar';
   $('#session').classList.remove('hidden');
   keepScreenOn(true);
+  amb.start();
 
   nextPhase();
   sess.timer = setInterval(tick, 120);
@@ -532,6 +517,7 @@ function nextPhase() {
   if (p.kind === 'in') { sfx.in(); vibrate('60'); }
   else if (p.kind === 'out') { sfx.out(); vibrate('40,60,40'); }
   else if (p.kind === 'hold' || p.kind === 'holdout') { sfx.hold(); vibrate('120'); }
+  else if (p.kind === 'rest') { sfx.transition(); }
 }
 
 function tick() {
@@ -599,6 +585,7 @@ function finishSession(completed) {
   const doneMin = completed ? Math.max(1, Math.round(sess.total / 60)) : minutes;
   sess.active = false;
   stopSpeak();
+  amb.stop();
   keepScreenOn(false);
 
   // registra no histórico se completou ou praticou pelo menos 1 minuto
@@ -898,6 +885,12 @@ function techDetailHTML(id) {
 
     ${ritmoHTML(t)}
 
+    ${window.ILLUS && window.ILLUS[id] ? `
+    <div class="card">
+      <h2 style="margin-top:0">🧍 Posição e gesto</h2>
+      <div class="illus">${window.ILLUS[id]}</div>
+    </div>` : ''}
+
     <div class="card soft">
       <h2 style="margin-top:0">🎯 Objetivo</h2>
       <p class="muted">${esc(t.objetivo)}</p>
@@ -1089,6 +1082,10 @@ function settingsHTML() {
         <span class="switch"><input type="checkbox" id="setSound" ${s.sound ? 'checked' : ''}><span class="track"></span></span>
       </div>
       <div class="setting-row">
+        <label>🌊 Som ambiente na prática</label>
+        <span class="switch"><input type="checkbox" id="setAmb" ${s.amb ? 'checked' : ''}><span class="track"></span></span>
+      </div>
+      <div class="setting-row">
         <label>📳 Vibração</label>
         <span class="switch"><input type="checkbox" id="setVib" ${s.vib ? 'checked' : ''}><span class="track"></span></span>
       </div>
@@ -1128,6 +1125,7 @@ function settingsHTML() {
 function bindSettings() {
   $('#setVoice').addEventListener('change', (e) => { S.settings.voice = e.target.checked; save(); });
   $('#setSound').addEventListener('change', (e) => { S.settings.sound = e.target.checked; save(); ensureAudio(); if (e.target.checked) sfx.hold(); });
+  $('#setAmb').addEventListener('change', (e) => { S.settings.amb = e.target.checked; save(); });
   $('#setVib').addEventListener('change', (e) => { S.settings.vib = e.target.checked; save(); if (e.target.checked) vibrate('80'); });
   $('#setTheme').addEventListener('change', (e) => { S.settings.theme = e.target.value; save(); applyTheme(); });
 
