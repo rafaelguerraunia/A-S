@@ -1,0 +1,54 @@
+package com.pranayama.guia;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+
+import java.util.Calendar;
+
+/** Agenda o lembrete diário de prática com AlarmManager (repetição inexata). */
+public class ReminderScheduler {
+
+    private static final int REQUEST_CODE = 100;
+
+    static void schedule(Context ctx, int hour, int minute) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, hour);
+        cal.set(Calendar.MINUTE, minute);
+        cal.set(Calendar.SECOND, 0);
+        if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+
+        am.setInexactRepeating(AlarmManager.RTC_WAKEUP,
+                cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pendingIntent(ctx));
+    }
+
+    static void cancel(Context ctx) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) {
+            am.cancel(pendingIntent(ctx));
+        }
+    }
+
+    /** Reagenda a partir das preferências salvas (usado após reboot). */
+    static void rescheduleFromPrefs(Context ctx) {
+        android.content.SharedPreferences p =
+                ctx.getSharedPreferences(NativeBridge.PREFS, Context.MODE_PRIVATE);
+        if (p.getBoolean(NativeBridge.KEY_REMINDER_ENABLED, false)) {
+            schedule(ctx,
+                    p.getInt(NativeBridge.KEY_REMINDER_HOUR, 7),
+                    p.getInt(NativeBridge.KEY_REMINDER_MINUTE, 0));
+        }
+    }
+
+    private static PendingIntent pendingIntent(Context ctx) {
+        Intent i = new Intent(ctx, ReminderReceiver.class);
+        return PendingIntent.getBroadcast(ctx, REQUEST_CODE, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+}

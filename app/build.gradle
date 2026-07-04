@@ -18,22 +18,22 @@ if (keystorePropsFile.exists()) {
 }
 
 android {
-    namespace 'com.apertaesolta.app'
+    namespace 'com.pranayama.guia'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.apertaesolta.app'
+        applicationId 'com.pranayama.guia'
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '2.1.0'
+        versionCode 1
+        versionName '1.0.0'
     }
 
     signingConfigs {
         release {
-            storeFile rootProject.file(keystoreProps.getProperty('storeFile', 'keystore/apertaesolta.jks'))
+            storeFile rootProject.file(keystoreProps.getProperty('storeFile', 'keystore/pranayama.jks'))
             storePassword keystoreProps.getProperty('storePassword', System.getenv('KEYSTORE_PASSWORD') ?: '')
-            keyAlias keystoreProps.getProperty('keyAlias', 'apertaesolta')
+            keyAlias keystoreProps.getProperty('keyAlias', 'pranayama')
             keyPassword keystoreProps.getProperty('keyPassword', System.getenv('KEY_PASSWORD') ?: '')
         }
     }

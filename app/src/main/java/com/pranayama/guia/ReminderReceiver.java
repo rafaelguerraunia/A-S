@@ -1,4 +1,4 @@
-package com.apertaesolta.app;
+package com.pranayama.guia;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -8,9 +8,10 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
+/** Mostra a notificação do lembrete diário de prática. */
 public class ReminderReceiver extends BroadcastReceiver {
 
-    private static final String CHANNEL_ID = "lembrete";
+    private static final String CHANNEL_ID = "lembrete_pratica";
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
@@ -25,22 +26,17 @@ public class ReminderReceiver extends BroadcastReceiver {
         nm.createNotificationChannel(channel);
 
         Intent open = new Intent(ctx, MainActivity.class);
-        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent content = PendingIntent.getActivity(ctx, 0, open,
+        PendingIntent pi = PendingIntent.getActivity(ctx, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Notification notif = new Notification.Builder(ctx, CHANNEL_ID)
+        Notification n = new Notification.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(ctx.getString(R.string.reminder_title))
                 .setContentText(ctx.getString(R.string.reminder_text))
-                .setContentIntent(content)
+                .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build();
 
-        try {
-            nm.notify(1, notif);
-        } catch (SecurityException ignored) {
-            // Sem permissão de notificação — nada a fazer.
-        }
+        nm.notify(1, n);
     }
 }

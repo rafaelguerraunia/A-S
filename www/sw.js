@@ -1,53 +1,29 @@
-"use strict";
-/* ============================================================
-   APERTA & SOLTA v2.1.0 — Service Worker (cache-first, offline)
-   ============================================================ */
-var CACHE = "apertaesolta-v2.1.0";
-var ASSETS = [
-  "./",
-  "./index.html",
-  "./css/style.css",
-  "./js/games.js",
-  "./js/app.js",
-  "./manifest.webmanifest",
-  "./icons/icon.svg"
+/* Service worker: cache offline simples (apenas quando servido via http). */
+const CACHE = 'pranayama-v1';
+const ASSETS = [
+  'index.html',
+  'css/style.css',
+  'js/app.js',
+  'manifest.webmanifest',
+  'icons/icon.svg'
 ];
 
-self.addEventListener("install", function (e) {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(function (c) { return c.addAll(ASSETS); })
-      .then(function () { return self.skipWaiting(); })
-  );
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  self.skipWaiting();
 });
 
-self.addEventListener("activate", function (e) {
+self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys()
-      .then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== CACHE; })
-          .map(function (k) { return caches.delete(k); }));
-      })
-      .then(function () { return self.clients.claim(); })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    )
   );
+  self.clients.claim();
 });
 
-self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET") return;
+self.addEventListener('fetch', (e) => {
   e.respondWith(
-    caches.match(e.request).then(function (hit) {
-      if (hit) return hit;
-      return fetch(e.request).then(function (res) {
-        try {
-          if (res && res.ok && e.request.url.indexOf("http") === 0) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
-          }
-        } catch (err) {}
-        return res;
-      }).catch(function () {
-        return caches.match("./index.html");
-      });
-    })
+    caches.match(e.request).then((r) => r || fetch(e.request))
   );
 });

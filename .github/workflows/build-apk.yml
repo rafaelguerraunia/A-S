@@ -26,5 +26,5 @@ jobs:
       - name: Publicar APK como artefato
         uses: actions/upload-artifact@v4
         with:
-          name: ApertaESolta-apk
+          name: Pranayama-apk
           path: app/build/outputs/apk/release/app-release.apk

@@ -1,10 +1,10 @@
-# Aperta & Solta 🌸
+# Pranayama — Respiração Guiada ☀️
 
-Aplicativo Android de exercícios do assoalho pélvico (Kegel) para mulheres — guiado por voz, sons e vibração, com plano de 4 semanas, níveis de progressão, mini-jogos e acompanhamento de progresso. Totalmente offline, em português.
+Aplicativo Android de treinamento de **pranayama** (respiração do yoga), do nível **iniciante** ao **avançado** — guiado por voz em português, sons, vibração e um **sol animado** que marca o ritmo da respiração. Totalmente offline.
 
 ## 📲 Instalar o APK
 
-1. Baixe o APK mais recente da pasta [`releases/`](releases/) (ou o artefato da aba *Actions*).
+1. Baixe o APK mais recente na aba **Actions** do GitHub (workflow *Build APK* → artefato `Pranayama-apk`).
 2. No celular Android, abra o arquivo baixado.
 3. Se o Android pedir, autorize "Instalar apps desconhecidos" para o navegador/gerenciador de arquivos.
 4. Pronto! O app funciona 100% offline.
@@ -13,38 +13,27 @@ Requisito: Android 8.0 (Oreo) ou superior.
 
 ## ✨ Funcionalidades
 
-- **Treinos guiados**: 6 programas (Iniciante → Avançado, Relaxamento e Liberação), voz em português, bipes e vibração indicando *aperta / segura / solta*
-- **Plano de 4 semanas** com progressão automática e dias de descanso
-- **12 níveis de progressão** desbloqueáveis
-- **Treino personalizado** (tempos e repetições configuráveis)
-- **5 mini-jogos** (Balão, Jardim, Foguete, Aquário, Fogos) com pontuação, combo e medição de sincronia
-- **Progresso**: sequência de dias, gráfico de 14 dias, diário de sintomas, 14 conquistas, calendário e recordes
-- **Novidades da v2.0**:
-  - 🌙 Modo escuro (auto/claro/escuro)
-  - 🔔 Lembrete diário com notificação (horário configurável)
-  - 💾 Backup e restauração dos dados
-  - 🗣️ Voz nativa do Android (TTS pt-BR) — funciona em qualquer aparelho
-  - 📱 Tela permanece ligada durante o treino
-  - 🎨 Ícone, splash screen e acabamento visual refinados
-- **Novidades da v2.1**:
-  - 🫁 Respiração guiada com som no aquecimento/desaquecimento (inspira/expira)
-  - 🌙 **Modo bolso**: treine com a tela desligada ou o celular no bolso — a voz continua guiando (serviço nativo)
-  - 🧘 Posição sugerida ilustrada antes de cada treino (deitada/sentada/em pé)
-  - 💡 Dicas educativas rotativas sobre erros comuns de Kegel
-  - 📋 **4 planos temáticos**: Clássico, Pós-parto suave, Incontinência de esforço e Assoalho tenso (hipertonia) — progresso independente por plano
-  - 🔄 Treino "Misto Fisio" alternando contrações longas e rápidas
-  - 🛡️ Proteção de sequência: 1 dia de falha por semana não quebra sua sequência
-  - 📊 Retrospecto semanal no app + notificação de resumo aos domingos
-  - 🔍 Correlação sintomas × treino (veja seu progresso real)
-  - 🎮 3 novos mini-jogos desbloqueáveis por nível: Borboleta, Ondas do Mar e Vaga-lumes
-  - 🏔️ Jornada de 90 dias com medalhas (30/60/90) e certificado compartilhável
+- **11 técnicas de pranayama** com objetivo, benefícios, passo a passo e cuidados:
+  - 🌱 **Iniciante**: Respiração Diafragmática, Respiração Completa (Dirga), Respiração Quadrada (Sama Vritti), Abelha (Bhramari), Alternada (Nadi Shodhana) e 4-7-8
+  - 🔥 **Avançado**: Vitoriosa (Ujjayi), Alternada com Retenção, Solar (Surya Bhedana), Brilho do Crânio (Kapalabhati) e Fole (Bhastrika)
+- **Sessão guiada com sol animado** ☀️ — o sol cresce na inspiração, brilha na retenção e recolhe na expiração; céu estrelado no modo escuro
+- **Guia por voz** (TTS pt-BR nativo do Android), **sons** (bipes de fase, toques de ritmo, gongo final) e **vibração**
+- Técnicas rítmicas (Kapalabhati/Bhastrika) com **metrônomo sonoro** e contagem de respirações
+- Narinas indicadas em tempo real na respiração alternada e solar
+- **2 planos de 14 dias**: Jornada Iniciante e Jornada Avançada, com progressão diária e dias desbloqueáveis
+- **Progresso**: sequência de dias, minutos totais, gráfico dos últimos 14 dias e histórico
+- Duração ajustável (ciclos/rodadas) em cada técnica
+- ⏰ Lembrete diário com notificação (horário configurável)
+- 🌙 Modo claro/escuro/automático
+- 📱 Tela permanece ligada durante a prática
+- Dicas educativas diárias sobre pranayama
 
 ## 🛠️ Estrutura do projeto
 
 ```
 www/          → web app (HTML/CSS/JS, roda offline dentro do WebView)
 app/          → projeto Android (WebView + ponte nativa: TTS, vibração,
-                notificações de lembrete, compartilhamento de backup)
+                lembrete diário, manter tela ligada)
 keystore/     → chave de assinatura do APK
 ```
 
@@ -66,4 +55,4 @@ Ou use o GitHub Actions (workflow "Build APK") — o APK sai como artefato.
 
 ## ⚠️ Aviso
 
-Conteúdo educativo de bem-estar — não substitui avaliação médica ou fisioterapêutica. Em caso de dor, gravidez, pós-parto recente ou condições de saúde, consulte um(a) profissional.
+Conteúdo educativo de bem-estar — não substitui orientação médica. Técnicas com retenção de ar e respirações vigorosas (Kapalabhati, Bhastrika) têm contraindicações (gravidez, hipertensão, problemas cardíacos). Em caso de dúvida, consulte um(a) profissional de saúde.

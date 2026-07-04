@@ -1,27 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Sol: disco central com raios, sobre fundo quente do adaptive icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Flor: seis pétalas rosa + miolo dourado -->
+
+    <!-- Raios (8 direções) -->
     <path
-        android:fillColor="#D65A8E"
-        android:pathData="M43,39 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0
-            M56,46.5 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0
-            M56,61.5 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0
-            M43,69 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0
-            M30,61.5 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0
-            M30,46.5 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+        android:strokeColor="#F09A2C"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M54,22 L54,14 M54,86 L54,94 M22,54 L14,54 M86,54 L94,54
+            M31.4,31.4 L25.7,25.7 M76.6,76.6 L82.3,82.3
+            M31.4,76.6 L25.7,82.3 M76.6,31.4 L82.3,25.7" />
+
+    <!-- Disco do sol -->
     <path
-        android:fillColor="#FF9EC4"
-        android:pathData="M46.5,41.5 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0
-            M55.5,46.7 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0
-            M55.5,57.1 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0
-            M46.5,62.3 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0
-            M37.5,57.1 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0
-            M37.5,46.7 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0" />
+        android:fillColor="#F6B33C"
+        android:pathData="M54,54 m-22,0 a22,22 0 1,1 44,0 a22,22 0 1,1 -44,0" />
     <path
-        android:fillColor="#FFD45E"
-        android:pathData="M46,54 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+        android:fillColor="#FBD26B"
+        android:pathData="M54,54 m-16,0 a16,16 0 1,1 32,0 a16,16 0 1,1 -32,0" />
+
+    <!-- Onda de respiração dentro do sol -->
+    <path
+        android:strokeColor="#E8842C"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M42,56 C46,48 50,48 54,56 C58,64 62,64 66,56" />
 </vector>

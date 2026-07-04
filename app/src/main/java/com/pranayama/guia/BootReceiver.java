@@ -1,10 +1,10 @@
-package com.apertaesolta.app;
+package com.pranayama.guia;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Reagenda o lembrete diário depois que o aparelho reinicia. */
+/** Reagenda o lembrete diário após o aparelho reiniciar. */
 public class BootReceiver extends BroadcastReceiver {
 
     @Override

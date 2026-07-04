@@ -1,4 +1,4 @@
-package com.apertaesolta.app;
+package com.pranayama.guia;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -38,8 +38,8 @@ public class MainActivity extends Activity {
                 ttsReady = r != TextToSpeech.LANG_MISSING_DATA
                         && r != TextToSpeech.LANG_NOT_SUPPORTED;
                 if (ttsReady) {
-                    tts.setPitch(1.15f);
-                    tts.setSpeechRate(0.95f);
+                    tts.setPitch(1.0f);
+                    tts.setSpeechRate(0.9f);
                 }
             }
         });
@@ -111,10 +111,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        try {
-            stopService(new Intent(this, BlindModeService.class));
-        } catch (Exception ignored) {
-        }
         if (tts != null) {
             tts.stop();
             tts.shutdown();
