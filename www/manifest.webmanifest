@@ -1,18 +1,13 @@
 {
-  "name": "Aperta & Solta",
-  "short_name": "Aperta&Solta",
-  "description": "Exercícios de assoalho pélvico (Kegel) guiados para mulheres — plano de 4 semanas, mini-jogos, conquistas e diário. 100% offline.",
-  "lang": "pt-BR",
-  "dir": "ltr",
-  "start_url": "./index.html",
-  "scope": "./",
+  "name": "EspectroApp: Química Analítica",
+  "short_name": "EspectroApp",
+  "description": "Estudo de Espectroanalítica Molecular e Atômica: métodos ópticos, UV-Vis, calibração e preparo de amostras.",
+  "start_url": "index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fff5f9",
-  "theme_color": "#b03a6e",
-  "categories": ["health", "fitness", "lifestyle"],
+  "background_color": "#0B2545",
+  "theme_color": "#0B2545",
   "icons": [
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

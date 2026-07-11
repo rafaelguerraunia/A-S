@@ -1,391 +1,42 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#b03a6e">
-<meta name="description" content="Exercícios de assoalho pélvico (Kegel) guiados — plano de 4 semanas, jogos e conquistas. Offline.">
-<title>Aperta &amp; Solta — Exercícios Pélvicos</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-<link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="css/style.css">
-<script>
-/* aplica o tema salvo antes da pintura, para evitar "flash" claro/escuro */
-(function(){
-  try{
-    var m="auto";
-    try{
-      var raw=localStorage.getItem("apertaesolta_v2")||localStorage.getItem("apertaesolta_v1");
-      var d=raw?JSON.parse(raw):null;
-      if(d&&d.settings&&d.settings.theme) m=d.settings.theme;
-    }catch(e){}
-    var dark=(m==="dark")||(m!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.setAttribute("data-theme",dark?"dark":"light");
-    var meta=document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content",dark?"#1d1219":"#b03a6e");
-  }catch(e){}
-})();
-</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B2545" />
+  <title>EspectroApp</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-<!-- ============ BOAS-VINDAS ============ -->
-<section id="welcomeScreen" aria-label="Boas-vindas">
-  <div class="wslide active" data-i="0">
-    <div class="emoji">🌸</div>
-    <h2>Bem-vinda ao Aperta &amp; Solta</h2>
-    <p>Seu treino diário para fortalecer o assoalho pélvico — de forma simples, guiada e no seu ritmo.</p>
-  </div>
-  <div class="wslide" data-i="1">
-    <div class="emoji">💗</div>
-    <h2>Por que treinar?</h2>
-    <p>Os exercícios de Kegel ajudam no controle urinário, no pós-parto, na saúde íntima e no bem-estar. Bastam poucos minutos por dia.</p>
-  </div>
-  <div class="wslide" data-i="2">
-    <div class="emoji">🟢🟣</div>
-    <h2>Como funciona</h2>
-    <p>Quando a bolinha ficar <b>verde, aperte</b> os músculos (como segurar o xixi). Quando ficar <b>roxa, solte</b> e relaxe. A voz e os sons guiam você.</p>
-  </div>
-  <div class="wslide" data-i="3">
-    <div class="emoji">📅</div>
-    <h2>Um plano para você</h2>
-    <p>Siga o <b>plano de 4 semanas</b> com progressão automática, ou escolha treinos avulsos. Acompanhe sua sequência de dias!</p>
-    <p style="font-size:11.5px;margin-top:14px">Conteúdo educativo de bem-estar — não substitui avaliação médica. Em caso de gravidez, pós-parto recente, dor ou dúvidas, consulte um(a) profissional.</p>
-  </div>
-  <div class="dots" id="wdots" aria-hidden="true"></div>
-  <button class="btn btn-primary btn-block" id="btnWelcome" style="max-width:320px" aria-label="Avançar apresentação">Próximo</button>
-</section>
-
-<div id="app">
-  <header>
-    <h1>Aperta &amp; Solta</h1>
-    <div class="sub">Saúde do assoalho pélvico 🌸</div>
+  <header class="appbar" id="appbar">
+    <button class="back" id="backBtn" aria-label="Voltar">‹</button>
+    <div>
+      <h1 id="barTitle">EspectroApp</h1>
+      <div class="sub" id="barSub">Química Analítica</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="theme-btn" id="themeBtn" aria-label="Alternar tema">🌙</button>
   </header>
 
-  <!-- ============ INÍCIO ============ -->
-  <section id="homeScreen" class="screen active">
-    <div class="stat-row">
-      <div class="stat"><div class="n" id="stStreak">0</div><div class="l">Dias seguidos</div></div>
-      <div class="stat"><div class="n" id="stTotal">0</div><div class="l">Sessões</div></div>
-      <div class="stat"><div class="n" id="stReps">0</div><div class="l">Contrações</div></div>
-    </div>
+  <main id="app">
+    <section class="view active" id="view-home"></section>
+    <section class="view" id="view-modules"></section>
+    <section class="view" id="view-tools"></section>
+    <section class="view" id="view-profile"></section>
+    <section class="view" id="view-detail"></section>
+  </main>
 
-    <!-- Retrospecto semanal (v2.1, aparece às segundas) -->
-    <div class="card" id="retroCard" style="display:none"></div>
-
-    <!-- Meta semanal -->
-    <div class="card meta-card">
-      <div class="meta-ring">
-        <svg width="84" height="84" aria-hidden="true">
-          <circle class="tr" cx="42" cy="42" r="36" fill="none" stroke-width="9"/>
-          <circle id="goalRing" cx="42" cy="42" r="36" fill="none" stroke-width="9"
-                  stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2"/>
-        </svg>
-        <div class="mid"><b id="goalNum">0/5</b><span>semana</span></div>
-      </div>
-      <div class="meta-info">
-        <div class="big2">Meta da semana 🎯</div>
-        <p id="goalMsg">Faça suas sessões e complete o anel!</p>
-      </div>
-    </div>
-
-    <!-- Jardim que evolui -->
-    <div class="card">
-      <h3>Seu Jardim 🌷</h3>
-      <p class="sub2" id="gardenMsg">Cada sessão planta uma flor.</p>
-      <canvas id="gardenCanvas" class="gcanvas" width="430" height="120" aria-label="Jardim com uma flor para cada sessão concluída"></canvas>
-    </div>
-
-    <!-- Desafio 28 dias -->
-    <div class="card" id="challengeCard"></div>
-
-    <!-- Níveis -->
-    <div class="section-title">Níveis de progressão</div>
-    <div class="card">
-      <p class="sub2" id="levelMsg">Complete um nível para destravar o próximo.</p>
-      <div class="levels" id="levelGrid"></div>
-    </div>
-
-    <div class="section-title">Escolha um treino</div>
-    <div id="programList"></div>
-
-    <!-- Treino personalizado -->
-    <div class="card">
-      <h3>🎚️ Meu treino</h3>
-      <p class="sub2">Monte seu próprio ritmo.</p>
-      <div class="stepper"><span class="lab">Apertar (seg)</span><div class="ctl"><button class="cbtn" data-k="squeeze" data-d="-1" aria-label="Diminuir segundos de apertar">−</button><span class="v" id="cvSqueeze">3</span><button class="cbtn" data-k="squeeze" data-d="1" aria-label="Aumentar segundos de apertar">+</button></div></div>
-      <div class="stepper"><span class="lab">Segurar (seg)</span><div class="ctl"><button class="cbtn" data-k="hold" data-d="-1" aria-label="Diminuir segundos de segurar">−</button><span class="v" id="cvHold">3</span><button class="cbtn" data-k="hold" data-d="1" aria-label="Aumentar segundos de segurar">+</button></div></div>
-      <div class="stepper"><span class="lab">Soltar (seg)</span><div class="ctl"><button class="cbtn" data-k="rest" data-d="-1" aria-label="Diminuir segundos de soltar">−</button><span class="v" id="cvRest">4</span><button class="cbtn" data-k="rest" data-d="1" aria-label="Aumentar segundos de soltar">+</button></div></div>
-      <div class="stepper"><span class="lab">Repetições</span><div class="ctl"><button class="cbtn" data-k="reps" data-d="-1" aria-label="Diminuir repetições">−</button><span class="v" id="cvReps">10</span><button class="cbtn" data-k="reps" data-d="1" aria-label="Aumentar repetições">+</button></div></div>
-      <button class="btn btn-primary btn-block" id="btnCustom" style="margin-top:12px">Iniciar meu treino</button>
-    </div>
-
-    <div class="section-title">🎮 Modo Divertido</div>
-    <p style="font-size:12.5px;color:var(--suave);margin:0 4px 10px">Faça o exercício jogando! Segure a tela quando aparecer <b>APERTA</b> e solte no <b>SOLTA</b>.</p>
-    <div id="gameList"></div>
-
-    <p class="disclaimer">
-      Conteúdo educativo de bem-estar. Não substitui avaliação médica ou fisioterapêutica.
-      Em caso de dor, gravidez, pós-parto recente ou condições de saúde, consulte um(a) profissional antes de começar.
-    </p>
-  </section>
-
-  <!-- ============ EXERCÍCIO ============ -->
-  <section id="exerciseScreen" class="screen">
-    <div id="exTitle">Treino</div>
-    <div id="exProgress">Série 1 de 10</div>
-    <!-- Posição sugerida + dica (v2.1, visível antes de iniciar) -->
-    <div id="preInfo">
-      <div class="pos-card">
-        <span class="pos-art" id="posArt" aria-hidden="true"></span>
-        <span class="pos-text" id="posText">Posição sugerida: Sentada</span>
-      </div>
-      <div class="tip-card">💡 <span id="tipText"></span></div>
-    </div>
-    <div class="ring-wrap" id="ringWrap">
-      <div class="ring" id="ringBox">
-        <svg width="260" height="260" aria-hidden="true">
-          <circle class="tr" cx="130" cy="130" r="120" fill="none" stroke-width="14"/>
-          <circle id="ringFg" cx="130" cy="130" r="120" fill="none" stroke-width="14"
-                  stroke-linecap="round" stroke-dasharray="753.98" stroke-dashoffset="753.98"/>
-        </svg>
-        <div class="pulse" id="pulse">
-          <div class="word" id="phaseWord">Pronta?</div>
-          <div class="count" id="phaseCount"></div>
-        </div>
-      </div>
-      <canvas id="gameCanvas" width="300" height="300" style="display:none" aria-label="Área do jogo — segure a tela para contrair"></canvas>
-      <div id="hint">Sente-se confortável e respire fundo</div>
-      <div id="repInfo"></div>
-    </div>
-    <div class="controls">
-      <button class="btn btn-ghost" id="btnQuit" aria-label="Sair da sessão">Sair</button>
-      <button class="btn btn-primary" id="btnPause" aria-label="Iniciar ou pausar a sessão">Iniciar</button>
-    </div>
-    <button class="btn btn-ghost btn-block" id="btnPocket" style="display:none;margin-top:12px" aria-label="Ativar modo bolso: treinar com a tela desligada">🌙 Modo bolso — treinar sem olhar a tela</button>
-  </section>
-
-  <!-- Overlay do modo bolso (v2.1) -->
-  <div id="pocketOverlay" role="button" aria-label="Modo bolso ativo. Toque duas vezes para voltar.">
-    <div class="po-inner">
-      <div class="po-emoji">🌸</div>
-      <p>Treino por voz ativo.<br>Pode guardar o celular ou desligar a tela — a voz continua guiando você.</p>
-      <p class="po-hint">Toque 2× para voltar</p>
-    </div>
-  </div>
-
-  <!-- ============ CONCLUSÃO ============ -->
-  <section id="doneScreen" class="screen">
-    <div class="big">🎉</div>
-    <h2>Sessão concluída!</h2>
-    <p id="doneText">Muito bem! Você cuidou de você hoje.</p>
-    <div class="tip-card" style="max-width:320px;margin:0 auto 14px">💡 <span id="doneTip"></span></div>
-    <p style="font-size:13px;color:var(--suave);margin:0 0 2px">Como foi o esforço?</p>
-    <div class="effort" id="effort">
-      <button data-rpe="1" title="Leve" aria-label="Esforço leve">😌</button>
-      <button data-rpe="2" title="Bom" aria-label="Esforço bom">🙂</button>
-      <button data-rpe="3" title="Intenso" aria-label="Esforço intenso">😅</button>
-    </div>
-    <button class="btn btn-primary btn-block" id="btnDone" style="max-width:300px">Voltar ao início</button>
-  </section>
-
-  <!-- ============ PLANO ============ -->
-  <section id="planScreen" class="screen">
-    <div class="section-title">Planos de 4 Semanas</div>
-    <!-- Seletor de plano temático (v2.1) -->
-    <div class="seg plan-seg" id="planSeg" role="group" aria-label="Escolher plano"></div>
-    <p class="plan-note" id="planNote" style="display:none"></p>
-    <div class="pbar-wrap">
-      <div class="pbar-top"><span id="planDayLabel">Dia 1 de 28</span><span id="planPct">0%</span></div>
-      <div class="pbar"><div class="fill" id="planFill" style="width:0%"></div></div>
-    </div>
-    <div class="today" id="todayCard"></div>
-    <div id="weeksList"></div>
-  </section>
-
-  <!-- ============ PROGRESSO ============ -->
-  <section id="progressScreen" class="screen">
-    <div class="section-title">Seu progresso</div>
-    <div class="stat-row">
-      <div class="stat"><div class="n" id="pgStreak">0</div><div class="l">Sequência</div></div>
-      <div class="stat"><div class="n" id="pgBest">0</div><div class="l">Recorde</div></div>
-      <div class="stat"><div class="n" id="pgMin">0</div><div class="l">Minutos</div></div>
-    </div>
-
-    <!-- Gráfico de evolução -->
-    <div class="card">
-      <h3>Evolução · 14 dias 📈</h3>
-      <p class="sub2">Contrações por dia</p>
-      <div class="chart" id="chart"></div>
-      <div class="chart-x" id="chartX"></div>
-    </div>
-
-    <!-- Sincronia / esforço -->
-    <div class="card">
-      <h3>Sincronia &amp; esforço</h3>
-      <p class="sub2" id="syncMsg">Jogue no Modo Divertido para medir sua sincronia.</p>
-      <svg class="spark" id="spark" viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true"></svg>
-    </div>
-
-    <!-- Diário de sintomas -->
-    <div class="card">
-      <h3>Diário de hoje 📔</h3>
-      <p class="sub2">Acompanhe como você se sente.</p>
-      <div class="diary-line"><span class="dl">Perdas urinárias</span></div>
-      <div class="seg" id="segLeaks"></div>
-      <div class="diary-line"><span class="dl">Urgência</span></div>
-      <div class="seg" id="segUrg"></div>
-      <div class="diary-line"><span class="dl">Conforto</span></div>
-      <div class="seg" id="segComfort"></div>
-      <div class="diary-hist" id="diaryHist"></div>
-    </div>
-
-    <!-- Sintomas × treino (v2.1) -->
-    <div class="card">
-      <h3>Sintomas × treino 🔍</h3>
-      <p class="sub2" id="corrMsg">Preencha o diário para descobrir padrões.</p>
-      <div id="corrChart"></div>
-      <div class="corr-legend" id="corrLegend" style="display:none">
-        <span><i class="lg lg-sess"></i>Sessões</span>
-        <span><i class="lg lg-leak"></i>Perdas (média)</span>
-      </div>
-    </div>
-
-    <!-- Jornada de 90 dias (v2.1) -->
-    <div class="card">
-      <h3>Jornada de 90 dias 🏔️</h3>
-      <p class="sub2" id="journeyMsg">Treine em 90 dias diferentes e conquiste as medalhas.</p>
-      <div class="journey-medals">
-        <div class="jm" id="jm30"><span class="jm-em">🥉</span><span class="jm-l">30 dias</span></div>
-        <div class="jm" id="jm60"><span class="jm-em">🥈</span><span class="jm-l">60 dias</span></div>
-        <div class="jm" id="jm90"><span class="jm-em">🥇</span><span class="jm-l">90 dias</span></div>
-      </div>
-      <div class="pbar" style="margin-top:10px"><div class="fill" id="journeyFill" style="width:0%"></div></div>
-      <button class="btn btn-primary btn-block" id="btnCert" style="display:none;margin-top:12px" aria-label="Compartilhar certificado da jornada">🎖️ Compartilhar certificado</button>
-    </div>
-
-    <!-- Conquistas -->
-    <div class="card">
-      <h3>Conquistas 🏅</h3>
-      <p class="sub2" id="achMsg">0 de 0 desbloqueadas</p>
-      <div class="badges" id="badges"></div>
-    </div>
-
-    <!-- Recordes dos jogos -->
-    <div class="card">
-      <h3>Recordes dos jogos 🏆</h3>
-      <div id="records"></div>
-    </div>
-
-    <div class="section-title">Calendário · 28 dias</div>
-    <div class="row" style="flex-direction:column;align-items:stretch">
-      <div class="cal" id="calendar"></div>
-    </div>
-    <button class="btn btn-ghost btn-block" id="btnReset" style="margin-top:8px">Zerar histórico</button>
-  </section>
-
-  <!-- ============ AJUSTES ============ -->
-  <section id="settingsScreen" class="screen">
-    <div class="section-title">Ajustes</div>
-    <div class="row">
-      <div><label for="setVoice">Voz guiando</label><div class="desc">Fala "aperta", "segura", "solta"</div></div>
-      <label class="switch"><input type="checkbox" id="setVoice" checked aria-label="Ativar voz guiando"><span class="slider"></span></label>
-    </div>
-    <div class="row">
-      <div><label for="setSound">Som dos sinais</label><div class="desc">Bipe ao apertar e soltar</div></div>
-      <label class="switch"><input type="checkbox" id="setSound" checked aria-label="Ativar som dos sinais"><span class="slider"></span></label>
-    </div>
-    <div class="row">
-      <div><label for="setVibe">Vibração</label><div class="desc">Vibrar no celular a cada mudança</div></div>
-      <label class="switch"><input type="checkbox" id="setVibe" checked aria-label="Ativar vibração"><span class="slider"></span></label>
-    </div>
-    <div class="row">
-      <div><label for="setCount">Contagem na tela</label><div class="desc">Mostrar números regressivos</div></div>
-      <label class="switch"><input type="checkbox" id="setCount" checked aria-label="Mostrar contagem na tela"><span class="slider"></span></label>
-    </div>
-    <div class="row">
-      <div><label for="setWarm">Aquecimento e desaquecimento</label><div class="desc">Respiração guiada no início e no fim</div></div>
-      <label class="switch"><input type="checkbox" id="setWarm" checked aria-label="Ativar aquecimento e desaquecimento"><span class="slider"></span></label>
-    </div>
-    <div class="row">
-      <div><label for="setAuto">Progressão automática</label><div class="desc">Sugere subir de nível ao concluir bem</div></div>
-      <label class="switch"><input type="checkbox" id="setAuto" checked aria-label="Ativar progressão automática"><span class="slider"></span></label>
-    </div>
-    <div class="row">
-      <div><label>Meta semanal</label><div class="desc">Sessões por semana</div></div>
-      <div class="ctl" style="display:flex;align-items:center;gap:10px">
-        <button class="cbtn" id="goalMinus" aria-label="Diminuir meta semanal">−</button>
-        <span class="v" id="goalVal" style="min-width:24px;text-align:center;font-weight:700">5</span>
-        <button class="cbtn" id="goalPlus" aria-label="Aumentar meta semanal">+</button>
-      </div>
-    </div>
-
-    <div class="section-title">Aparência</div>
-    <div class="row">
-      <div><label id="labTheme">Tema</label><div class="desc">Automático, claro ou escuro</div></div>
-      <div class="seg" id="themeSeg" role="group" aria-labelledby="labTheme">
-        <button data-mode="auto" aria-label="Tema automático">Auto</button>
-        <button data-mode="light" aria-label="Tema claro">☀️ Claro</button>
-        <button data-mode="dark" aria-label="Tema escuro">🌙 Escuro</button>
-      </div>
-    </div>
-
-    <div class="section-title">Lembrete diário</div>
-    <div class="row">
-      <div><label for="setReminder">Lembrete de treino</label><div class="desc">Notificação diária para não esquecer</div></div>
-      <label class="switch"><input type="checkbox" id="setReminder" aria-label="Ativar lembrete diário"><span class="slider"></span></label>
-    </div>
-    <div class="row" id="reminderTimeRow">
-      <div><label for="reminderTime">Horário</label><div class="desc">Hora da notificação</div></div>
-      <input type="time" id="reminderTime" value="20:00" aria-label="Horário do lembrete diário">
-    </div>
-    <p class="note" id="reminderNote" style="display:none">Disponível no aplicativo Android. 📱</p>
-
-    <div class="section-title">Resumo semanal</div>
-    <div class="row">
-      <div><label for="setWeekly">Resumo aos domingos</label><div class="desc">Notificação com suas conquistas da semana</div></div>
-      <label class="switch"><input type="checkbox" id="setWeekly" aria-label="Ativar resumo semanal aos domingos"><span class="slider"></span></label>
-    </div>
-    <p class="note" id="weeklyNote" style="display:none">Disponível no aplicativo Android. 📱</p>
-
-    <div class="section-title">Backup dos dados</div>
-    <div class="row" style="display:block">
-      <p class="desc" style="margin:0 0 12px">Guarde seu progresso ou traga seus dados de outro aparelho.</p>
-      <button class="btn btn-ghost btn-block" id="btnExport" aria-label="Exportar dados de progresso">📤 Exportar dados</button>
-      <button class="btn btn-ghost btn-block" id="btnImport" style="margin-top:10px" aria-label="Importar dados de um backup">📥 Importar dados</button>
-      <div id="importBox" style="display:none;margin-top:12px">
-        <textarea id="importArea" rows="5" placeholder="Cole aqui o texto do backup (JSON)…" aria-label="Texto do backup para importar"></textarea>
-        <button class="btn btn-primary btn-block" id="btnImportGo" style="margin-top:8px">Restaurar backup</button>
-      </div>
-    </div>
-
-    <div class="section-title">Como fazer (Kegel)</div>
-    <div class="row" style="display:block">
-      <p style="margin:0 0 8px;font-size:13.5px;line-height:1.55">
-        1. Imagine que está <b>segurando o xixi</b> e contraia esses músculos — sem prender a respiração.<br><br>
-        2. <b>Aperte</b> quando a bola ficar verde, <b>solte</b> totalmente quando ficar roxa.<br><br>
-        3. Mantenha barriga, coxas e glúteos relaxados — só o assoalho pélvico trabalha.<br><br>
-        4. Constância vale mais que intensidade: poucos minutos por dia já trazem resultado.
-      </p>
-    </div>
-    <p class="disclaimer">
-      Conteúdo educativo de bem-estar. Não substitui avaliação médica ou fisioterapêutica.
-      Em caso de dor, gravidez, pós-parto recente ou condições de saúde, consulte um(a) profissional.
-    </p>
-    <p class="disclaimer" id="versionInfo">Aperta &amp; Solta v2.1.0 · feito com carinho 🌸</p>
-  </section>
-
-  <!-- ============ NAV ============ -->
-  <nav aria-label="Navegação principal">
-    <button data-go="homeScreen" class="active" aria-label="Início"><span class="ni" aria-hidden="true">🏠</span>Início</button>
-    <button data-go="planScreen" aria-label="Plano de 4 semanas"><span class="ni" aria-hidden="true">📅</span>Plano</button>
-    <button data-go="progressScreen" aria-label="Progresso"><span class="ni" aria-hidden="true">📈</span>Progresso</button>
-    <button data-go="settingsScreen" aria-label="Ajustes"><span class="ni" aria-hidden="true">⚙️</span>Ajustes</button>
+  <nav class="bottomnav" id="nav">
+    <button data-tab="home" class="on"><span class="ic">🏠</span>Início</button>
+    <button data-tab="modules"><span class="ic">📚</span>Módulos</button>
+    <button data-tab="tools"><span class="ic">🧮</span>Ferramentas</button>
+    <button data-tab="profile"><span class="ic">👤</span>Perfil</button>
   </nav>
-  <div id="toast" role="status" aria-live="polite"></div>
-</div>
 
-<script src="js/games.js"></script>
-<script src="js/app.js"></script>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

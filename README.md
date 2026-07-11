@@ -1,6 +1,8 @@
-# Aperta & Solta 🌸
+# EspectroApp: Química Analítica 🌈🧪
 
-Aplicativo Android de exercícios do assoalho pélvico (Kegel) para mulheres — guiado por voz, sons e vibração, com plano de 4 semanas, níveis de progressão, mini-jogos e acompanhamento de progresso. Totalmente offline, em português.
+Aplicativo Android educacional para estudantes de graduação em Química. Ensina **Espectroanalítica Molecular e Atômica** — métodos ópticos, espectrofotometria UV-Vis, calibração instrumental e preparo de amostras — com aulas resumidas, flashcards, calculadoras interativas e quizzes. Totalmente **offline**, em português.
+
+O conteúdo é fundamentado no material da disciplina *Espectroanalítica Molecular e Atômica* (NHBQ004-22) / *Análise Química Instrumental*: Aula 3 (Métodos Ópticos), Aula 4 (UV-Vis), Aula 2 (Calibração), Aula 2.1 (Preparo de Amostras) e a Lista de Exercícios nº 1.
 
 ## 📲 Instalar o APK
 
@@ -11,44 +13,41 @@ Aplicativo Android de exercícios do assoalho pélvico (Kegel) para mulheres —
 
 Requisito: Android 8.0 (Oreo) ou superior.
 
+## 📚 Os 5 módulos
+
+| Módulo | Tema | Conteúdo-chave |
+|---|---|---|
+| **1. Métodos Ópticos** | Interação luz-matéria | Espectro eletromagnético, `E = hc/λ`, absorção × emissão, componentes de instrumentos ópticos |
+| **2. Espectrofotometria UV-Vis** | Lei de Beer-Lambert | `A = ε·b·c`, `A = −log T`, absortividade molar, cromóforos, cor complementar e desvios (radiação espúria/policromática) |
+| **3. Calibração Instrumental** | Curvas e figuras de mérito | `y = mx + b`, mínimos quadrados, coeficiente de correlação `r`, padrão externo/adição/interno, LOD e LOQ |
+| **4. Preparo de Amostras** | Abertura e dissolução | Via seca (calcinação/fusão), via úmida (frasco aberto/fechado), micro-ondas, ultrassom e contaminação |
+| **5. Lista de Exercícios** | Problemas resolvidos | Energia de fótons, absortividade molar, regressão linear (quinina e fósforo) |
+
 ## ✨ Funcionalidades
 
-- **Treinos guiados**: 6 programas (Iniciante → Avançado, Relaxamento e Liberação), voz em português, bipes e vibração indicando *aperta / segura / solta*
-- **Plano de 4 semanas** com progressão automática e dias de descanso
-- **12 níveis de progressão** desbloqueáveis
-- **Treino personalizado** (tempos e repetições configuráveis)
-- **5 mini-jogos** (Balão, Jardim, Foguete, Aquário, Fogos) com pontuação, combo e medição de sincronia
-- **Progresso**: sequência de dias, gráfico de 14 dias, diário de sintomas, 14 conquistas, calendário e recordes
-- **Novidades da v2.0**:
-  - 🌙 Modo escuro (auto/claro/escuro)
-  - 🔔 Lembrete diário com notificação (horário configurável)
-  - 💾 Backup e restauração dos dados
-  - 🗣️ Voz nativa do Android (TTS pt-BR) — funciona em qualquer aparelho
-  - 📱 Tela permanece ligada durante o treino
-  - 🎨 Ícone, splash screen e acabamento visual refinados
-- **Novidades da v2.1**:
-  - 🫁 Respiração guiada com som no aquecimento/desaquecimento (inspira/expira)
-  - 🌙 **Modo bolso**: treine com a tela desligada ou o celular no bolso — a voz continua guiando (serviço nativo)
-  - 🧘 Posição sugerida ilustrada antes de cada treino (deitada/sentada/em pé)
-  - 💡 Dicas educativas rotativas sobre erros comuns de Kegel
-  - 📋 **4 planos temáticos**: Clássico, Pós-parto suave, Incontinência de esforço e Assoalho tenso (hipertonia) — progresso independente por plano
-  - 🔄 Treino "Misto Fisio" alternando contrações longas e rápidas
-  - 🛡️ Proteção de sequência: 1 dia de falha por semana não quebra sua sequência
-  - 📊 Retrospecto semanal no app + notificação de resumo aos domingos
-  - 🔍 Correlação sintomas × treino (veja seu progresso real)
-  - 🎮 3 novos mini-jogos desbloqueáveis por nível: Borboleta, Ondas do Mar e Vaga-lumes
-  - 🏔️ Jornada de 90 dias com medalhas (30/60/90) e certificado compartilhável
+- **Aulas & resumos** escaneáveis (até 3 parágrafos por tela) com fórmulas renderizadas e tabelas.
+- **Flashcards interativos** (com efeito de virar) por módulo e um baralho global de conceitos-chave.
+- **Calculadora da Lei de Beer**: resolve `A`, `%T`, `ε`, `b` ou `c`.
+- **Simulador de Curva de Calibração**: você insere pares `(x, y)`, o app aplica os mínimos quadrados, calcula `m`, `b`, `r`, `r²` e desenha o gráfico.
+- **Conversor de energia do fóton** (`E = hc/λ`): frequência, joules e elétron-volts.
+- **Quizzes de múltipla escolha** ao final de cada módulo — é preciso **70% de acerto** para desbloquear o módulo seguinte.
+- **Acompanhamento de progresso** (por módulo), **modo escuro** e nome do aluno — tudo salvo localmente.
+
+## 🎨 Design
+
+Paleta acadêmica: azul-marinho, branco e verde-esmeralda. Navegação por menu inferior: **Início, Módulos, Ferramentas, Perfil**.
 
 ## 🛠️ Estrutura do projeto
 
 ```
-www/          → web app (HTML/CSS/JS, roda offline dentro do WebView)
-app/          → projeto Android (WebView + ponte nativa: TTS, vibração,
-                notificações de lembrete, compartilhamento de backup)
+www/          → web app (HTML/CSS/JS, roda offline dentro do WebView / também é PWA)
+  js/data.js  → todo o conteúdo das aulas, flashcards e quizzes (baseado nos PDFs)
+  js/app.js   → navegação, quizzes, calculadoras e simulador
+app/          → projeto Android (WebView mínimo via WebViewAssetLoader)
 keystore/     → chave de assinatura do APK
 ```
 
-O web app também funciona sozinho em qualquer navegador (é um PWA) — basta servir a pasta `www/`.
+O web app também funciona sozinho em qualquer navegador — basta servir a pasta `www/`.
 
 ## 🔨 Compilar
 
@@ -62,8 +61,8 @@ Requisitos: JDK 17+, Android SDK (platform 35, build-tools 35).
 Ou use o GitHub Actions (workflow "Build APK") — o APK sai como artefato.
 
 > **Nota sobre a assinatura**: a keystore está incluída no repositório por conveniência
-> (projeto pessoal). Se for publicar o app em uma loja, gere uma keystore nova e privada.
+> (projeto educacional). Para publicar em loja, gere uma keystore nova e privada.
 
 ## ⚠️ Aviso
 
-Conteúdo educativo de bem-estar — não substitui avaliação médica ou fisioterapêutica. Em caso de dor, gravidez, pós-parto recente ou condições de saúde, consulte um(a) profissional.
+Material de estudo de apoio — não substitui as aulas, o material oficial da disciplina nem a orientação do(a) professor(a). Sempre confirme fórmulas e valores com fontes oficiais antes de provas ou relatórios.
