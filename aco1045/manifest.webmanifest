@@ -1,0 +1,16 @@
+{
+  "name": "MicroAço 1045 — Tratamentos Térmicos & Encruamento",
+  "short_name": "MicroAço 1045",
+  "description": "Microlearning sobre a influência de tratamentos térmicos na microestrutura e no endurecimento por deformação do aço SAE 1045.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1216",
+  "theme_color": "#0F1216",
+  "lang": "pt-BR",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
